@@ -34,6 +34,11 @@ upgrade:
 run *args:
     @{{flutter}} run {{args}}
 
+# 在当前桌面平台调试运行（Windows / macOS / Linux）
+[group('开发')]
+dev *args:
+    @{{flutter}} run -d {{ if os() == "windows" { "windows" } else if os() == "macos" { "macos" } else { "linux" } }} {{args}}
+
 # 在 Windows 桌面调试
 [group('开发')]
 windows:

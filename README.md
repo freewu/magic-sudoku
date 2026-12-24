@@ -65,6 +65,7 @@ dart format lib test   # 格式化
 也可使用 [just](https://github.com/casey/just)：
 
 ```bash
+just dev               # 当前桌面平台调试运行（Windows / macOS / Linux）
 just run -d windows    # 运行
 just test              # 全部测试；just test 关键字 可按名称过滤
 just analyze           # 静态分析
