@@ -6,6 +6,7 @@ import '../l10n/app_language.dart';
 import '../services/settings_store.dart';
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
+import '../sudoku/variant_data.dart';
 import 'app_data.dart';
 
 /// 全局状态控制器：持有 [AppData]，把每次修改写到 [SettingsStore]。
@@ -64,6 +65,12 @@ class SettingsController extends ChangeNotifier {
   int? overallBest(GridSize size) => _data.overallBest(size);
   GameState? savedGame(GridSize size) => _data.savedGame(size);
 
+  int variantWinsOf(SudokuVariant variant) => _data.variantWinsOf(variant);
+  int? variantBestTime(SudokuVariant variant, Difficulty difficulty) =>
+      _data.variantBestTime(variant, difficulty);
+  GameState? savedVariantGame(SudokuVariant variant) =>
+      _data.savedVariantGame(variant);
+
   Future<void> setThemeMode(ThemeMode mode) {
     if (mode == _data.themeMode) return Future<void>.value();
     return _update(_data.copyWith(themeMode: mode));
@@ -96,8 +103,17 @@ class SettingsController extends ChangeNotifier {
   }
 
   /// 保存未完成对局（已完成或 null 会清除该宫格存档）。
+  ///
+  /// 变体对局按 `state.variant` 存入独立的变体存档表。
   Future<void> saveGame(GameState? state) {
     if (state == null) return Future<void>.value();
+    final SudokuVariant? variant = state.variant;
+    if (variant != null) {
+      if (state.solved && !_data.variantGames.containsKey(variant)) {
+        return Future<void>.value();
+      }
+      return _update(_data.withVariantGame(variant, state));
+    }
     if (state.solved && !_data.games.containsKey(state.size)) {
       return Future<void>.value();
     }
@@ -108,6 +124,31 @@ class SettingsController extends ChangeNotifier {
   Future<void> clearGame(GridSize size) {
     if (!_data.games.containsKey(size)) return Future<void>.value();
     return _update(_data.withGame(size, null));
+  }
+
+  /// 清掉某变体的对局存档。
+  Future<void> clearVariantGame(SudokuVariant variant) {
+    if (!_data.variantGames.containsKey(variant)) return Future<void>.value();
+    return _update(_data.withVariantGame(variant, null));
+  }
+
+  /// 记录一次高阶变体通关，返回新数据以及是否刷新纪录。
+  Future<WinResult> recordVariantWin({
+    required SudokuVariant variant,
+    required Difficulty difficulty,
+    required int seconds,
+  }) async {
+    final WinResult result = _data.recordVariantWin(
+      variant: variant,
+      difficulty: difficulty,
+      seconds: seconds,
+    );
+    await _update(result.data);
+    return WinResult(
+      data: _data,
+      isNewBest: result.isNewBest,
+      newlyUnlocked: null,
+    );
   }
 
   /// 记录一次通关，返回新数据以及是否刷新纪录 / 解锁新宫格。

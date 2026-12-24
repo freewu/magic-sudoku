@@ -64,7 +64,7 @@ class LearnPage extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1040),
+                  constraints: const BoxConstraints(maxWidth: double.infinity),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -370,24 +370,13 @@ class _GridCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        saved != null ? t.continueLabel : t.startLabel,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: saved != null ? AppColors.warning : cardAccent,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 17,
-                        color: saved != null ? AppColors.warning : cardAccent,
-                      ),
-                    ],
+                  child: Text(
+                    saved != null ? t.continueLabel : t.startLabel,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: saved != null ? AppColors.warning : cardAccent,
+                    ),
                   ),
                 ),
               ] else ...<Widget>[

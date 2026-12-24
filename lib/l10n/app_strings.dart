@@ -1,4 +1,5 @@
 import '../sudoku/sudoku_data.dart';
+import '../sudoku/variant_data.dart';
 import 'app_language.dart';
 
 /// 应用级文案（导航、入门页、游戏页、排行、设置）。
@@ -104,13 +105,9 @@ abstract class AppStrings {
   // ---- 高阶页 ----
   String get advancedTitle;
   String get advancedSubtitle;
-  String get advancedComingSoon;
-  String get advancedFeature1Title;
-  String get advancedFeature1Desc;
-  String get advancedFeature2Title;
-  String get advancedFeature2Desc;
-  String get advancedFeature3Title;
-  String get advancedFeature3Desc;
+  String get advancedDifficultyHint;
+  String variantName(SudokuVariant variant);
+  String variantDesc(SudokuVariant variant);
 
   // ---- 排行页 ----
   String get rankingTitle;
@@ -159,6 +156,7 @@ abstract class AppStrings {
   String get aboutRepoAction;
   String get aboutLinkCopied;
   String get settingsFootnote;
+  String get trayVersion;
 }
 
 class _ZhHansStrings extends AppStrings {
@@ -334,21 +332,41 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get advancedTitle => '高阶';
   @override
-  String get advancedSubtitle => '更多高阶玩法正在筹备中';
+  String get advancedSubtitle => '十三种 9×9 变体玩法，完成题目同样记录最佳用时';
   @override
-  String get advancedComingSoon => '敬请期待';
+  String get advancedDifficultyHint => '选择难度后点击玩法开始；变体固定使用 9×9 棋盘';
   @override
-  String get advancedFeature1Title => '变体数独';
+  String variantName(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => '杀手数独',
+    SudokuVariant.product => '乘积数独',
+    SudokuVariant.sandwich => '三明治数独',
+    SudokuVariant.arrow => '箭头数独',
+    SudokuVariant.diagonal => '对角线数独',
+    SudokuVariant.jigsaw => '拼图数独',
+    SudokuVariant.thermo => '温度计数独',
+    SudokuVariant.antiKnight => '无马数独',
+    SudokuVariant.antiKing => '无王数独',
+    SudokuVariant.nonConsecutive => '连续数独',
+    SudokuVariant.kropki => 'Kropki 数独',
+    SudokuVariant.vx => 'V/X 数独',
+    SudokuVariant.germanWhisper => '德语耳语数独',
+  };
   @override
-  String get advancedFeature1Desc => '对角线、不规则宫等全新规则';
-  @override
-  String get advancedFeature2Title => '限时挑战';
-  @override
-  String get advancedFeature2Desc => '在限定时间内完成数独挑战';
-  @override
-  String get advancedFeature3Title => '每日谜题';
-  @override
-  String get advancedFeature3Desc => '每天一道固定题目，持续挑战';
+  String variantDesc(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => '虚线笼内的数字之和等于笼左上角的目标值',
+    SudokuVariant.product => '虚线笼内数字之积等于笼左上角的目标值',
+    SudokuVariant.sandwich => '边缘数字表示该行 / 列中 1 与 9 之间所有数字之和',
+    SudokuVariant.arrow => '圆圈中的数字等于其箭头经过格子内数字之和',
+    SudokuVariant.diagonal => '两条主对角线上的数字也必须为 1–9 且不重复',
+    SudokuVariant.jigsaw => '用 9 个不规则连通区域代替 3×3 宫，每区仍须含 1–9',
+    SudokuVariant.thermo => '温度计线上的数字从球端到尖端必须严格递增',
+    SudokuVariant.antiKnight => '任意两个马步位置上的数字不能相同',
+    SudokuVariant.antiKing => '任意两个相邻（含对角）格子的数字不能相同',
+    SudokuVariant.nonConsecutive => '上下左右相邻格子的数字不能相差 1',
+    SudokuVariant.kropki => '白点两侧数字差 1，黑点两侧数字成两倍关系',
+    SudokuVariant.vx => 'V 标记两侧数字和为 5，X 标记两侧数字和为 10',
+    SudokuVariant.germanWhisper => '耳语线上相邻格子的数字之差至少为 5',
+  };
 
   @override
   String get rankingTitle => '排行';
@@ -432,6 +450,8 @@ class _ZhHansStrings extends AppStrings {
       '使用 Flutter 开发的数独应用，支持 4×4 / 6×6 / 9×9 宫格与多档难度，完全离线运行，所有题目保证唯一解。';
   @override
   String get aboutVersion => '版本';
+  @override
+  String get trayVersion => '版本号';
   @override
   String get aboutRepo => '仓库';
   @override
@@ -615,21 +635,41 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get advancedTitle => '高階';
   @override
-  String get advancedSubtitle => '更多高階玩法正在籌備中';
+  String get advancedSubtitle => '十三種 9×9 變體玩法，完成題目同樣記錄最佳用時';
   @override
-  String get advancedComingSoon => '敬請期待';
+  String get advancedDifficultyHint => '選擇難度後點擊玩法開始；變體固定使用 9×9 棋盤';
   @override
-  String get advancedFeature1Title => '變體數獨';
+  String variantName(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => '殺手數獨',
+    SudokuVariant.product => '乘積數獨',
+    SudokuVariant.sandwich => '三明治數獨',
+    SudokuVariant.arrow => '箭頭數獨',
+    SudokuVariant.diagonal => '對角線數獨',
+    SudokuVariant.jigsaw => '拼圖數獨',
+    SudokuVariant.thermo => '溫度計數獨',
+    SudokuVariant.antiKnight => '無馬數獨',
+    SudokuVariant.antiKing => '無王數獨',
+    SudokuVariant.nonConsecutive => '連續數獨',
+    SudokuVariant.kropki => 'Kropki 數獨',
+    SudokuVariant.vx => 'V/X 數獨',
+    SudokuVariant.germanWhisper => '德語耳語數獨',
+  };
   @override
-  String get advancedFeature1Desc => '對角線、不規則宮等全新規則';
-  @override
-  String get advancedFeature2Title => '限時挑戰';
-  @override
-  String get advancedFeature2Desc => '在限定時間內完成數獨挑戰';
-  @override
-  String get advancedFeature3Title => '每日謎題';
-  @override
-  String get advancedFeature3Desc => '每天一道固定題目，持續挑戰';
+  String variantDesc(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => '虛線籠內的數字之和等於籠左上角的目標值',
+    SudokuVariant.product => '虛線籠內數字之積等於籠左上角的目標值',
+    SudokuVariant.sandwich => '邊緣數字表示該行 / 列中 1 與 9 之間所有數字之和',
+    SudokuVariant.arrow => '圓圈中的數字等於其箭頭經過格子內數字之和',
+    SudokuVariant.diagonal => '兩條主對角線上的數字也必須為 1–9 且不重複',
+    SudokuVariant.jigsaw => '用 9 個不規則連通區域代替 3×3 宮，每區仍須含 1–9',
+    SudokuVariant.thermo => '溫度計線上的數字從球端到尖端必須嚴格遞增',
+    SudokuVariant.antiKnight => '任意兩個馬步位置上的數字不能相同',
+    SudokuVariant.antiKing => '任意兩個相鄰（含對角）格子的數字不能相同',
+    SudokuVariant.nonConsecutive => '上下左右相鄰格子的數字不能相差 1',
+    SudokuVariant.kropki => '白點兩側數字差 1，黑點兩側數字成兩倍關係',
+    SudokuVariant.vx => 'V 標記兩側數字和為 5，X 標記兩側數字和為 10',
+    SudokuVariant.germanWhisper => '耳語線上相鄰格子的數字之差至少為 5',
+  };
 
   @override
   String get rankingTitle => '排行';
@@ -713,6 +753,8 @@ class _ZhHantStrings extends AppStrings {
       '使用 Flutter 開發的數獨應用，支援 4×4 / 6×6 / 9×9 宮格與多檔難度，完全離線執行，所有題目保證唯一解。';
   @override
   String get aboutVersion => '版本';
+  @override
+  String get trayVersion => '版本號';
   @override
   String get aboutRepo => '倉庫';
   @override
@@ -910,21 +952,53 @@ class _EnStrings extends AppStrings {
   @override
   String get advancedTitle => 'Advanced';
   @override
-  String get advancedSubtitle => 'More advanced modes are on the way';
+  String get advancedSubtitle =>
+      'Thirteen 9×9 variant modes with separate best times and saves';
   @override
-  String get advancedComingSoon => 'Coming soon';
+  String get advancedDifficultyHint =>
+      'Pick a difficulty, then choose a variant; variants always use a 9×9 grid';
   @override
-  String get advancedFeature1Title => 'Sudoku variants';
+  String variantName(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => 'Killer Sudoku',
+    SudokuVariant.product => 'Product Sudoku',
+    SudokuVariant.sandwich => 'Sandwich Sudoku',
+    SudokuVariant.arrow => 'Arrow Sudoku',
+    SudokuVariant.diagonal => 'Diagonal Sudoku',
+    SudokuVariant.jigsaw => 'Jigsaw Sudoku',
+    SudokuVariant.thermo => 'Thermo Sudoku',
+    SudokuVariant.antiKnight => 'Anti-Knight Sudoku',
+    SudokuVariant.antiKing => 'Anti-King Sudoku',
+    SudokuVariant.nonConsecutive => 'Non-consecutive Sudoku',
+    SudokuVariant.kropki => 'Kropki Sudoku',
+    SudokuVariant.vx => 'V/X Sudoku',
+    SudokuVariant.germanWhisper => 'German Whisper Sudoku',
+  };
   @override
-  String get advancedFeature1Desc => 'Diagonal, irregular boxes and new rules';
-  @override
-  String get advancedFeature2Title => 'Timed challenge';
-  @override
-  String get advancedFeature2Desc => 'Solve puzzles against the clock';
-  @override
-  String get advancedFeature3Title => 'Daily puzzle';
-  @override
-  String get advancedFeature3Desc => 'One fixed puzzle every day';
+  String variantDesc(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer =>
+      'Digits in each dashed cage sum to its top-left target',
+    SudokuVariant.product =>
+      'Digits in each dashed cage multiply to its top-left target',
+    SudokuVariant.sandwich =>
+      'Edge clues give the sum of digits between 1 and 9 in that row or column',
+    SudokuVariant.arrow =>
+      'A circle digit equals the sum of digits along its arrow',
+    SudokuVariant.diagonal =>
+      'Both main diagonals must also contain 1–9 without repeats',
+    SudokuVariant.jigsaw =>
+      'Nine irregular connected regions replace the 3×3 boxes, each with 1–9',
+    SudokuVariant.thermo => 'Digits strictly increase from the bulb to the tip along each thermo line',
+    SudokuVariant.antiKnight =>
+      'Identical digits cannot be a knight’s move apart',
+    SudokuVariant.antiKing => 'Identical digits cannot touch, even diagonally',
+    SudokuVariant.nonConsecutive =>
+      'Orthogonally adjacent cells cannot hold consecutive digits',
+    SudokuVariant.kropki => 'White dots join digits differing by 1; black dots join double/half pairs',
+    SudokuVariant.vx =>
+      'V marks adjacent digits summing to 5; X marks digits summing to 10',
+    SudokuVariant.germanWhisper =>
+      'Adjacent digits on a whisper line differ by at least 5',
+  };
 
   @override
   String get rankingTitle => 'Ranking';
@@ -1016,6 +1090,8 @@ class _EnStrings extends AppStrings {
       'A Sudoku app built with Flutter, supporting 4×4 / 6×6 / 9×9 grids and four difficulty levels. Runs fully offline with a unique solution for every puzzle.';
   @override
   String get aboutVersion => 'Version';
+  @override
+  String get trayVersion => 'Version';
   @override
   String get aboutRepo => 'Repository';
   @override
@@ -1199,21 +1275,41 @@ class _JaStrings extends AppStrings {
   @override
   String get advancedTitle => '上級';
   @override
-  String get advancedSubtitle => 'より上級の遊び方を準備中です';
+  String get advancedSubtitle => '13 種類の 9×9 バリエーション。ベストタイムや続きからも個別に保存されます';
   @override
-  String get advancedComingSoon => 'お楽しみに';
+  String get advancedDifficultyHint => '難易度を選んでからバリエーションを開始。盤面は常に 9×9 です';
   @override
-  String get advancedFeature1Title => 'バリエーション数独';
+  String variantName(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => 'キラー数独',
+    SudokuVariant.product => '積算数独',
+    SudokuVariant.sandwich => 'サンドイッチ数独',
+    SudokuVariant.arrow => 'アロー数独',
+    SudokuVariant.diagonal => '対角線数独',
+    SudokuVariant.jigsaw => 'ジグソー数独',
+    SudokuVariant.thermo => 'サーモ数独',
+    SudokuVariant.antiKnight => 'アンチナイト数独',
+    SudokuVariant.antiKing => 'アンチキング数独',
+    SudokuVariant.nonConsecutive => '連続数独',
+    SudokuVariant.kropki => 'クロプキ数独',
+    SudokuVariant.vx => 'V/X 数独',
+    SudokuVariant.germanWhisper => 'ジャーマンウィスパー数独',
+  };
   @override
-  String get advancedFeature1Desc => '対角線・不規則ボックスなどの新ルール';
-  @override
-  String get advancedFeature2Title => 'タイムチャレンジ';
-  @override
-  String get advancedFeature2Desc => '制限時間内に数独をクリア';
-  @override
-  String get advancedFeature3Title => 'デイリーパズル';
-  @override
-  String get advancedFeature3Desc => '毎日 1 問の固定問題に挑戦';
+  String variantDesc(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => '点線のケージ内の数字の合計が左上のターゲット値と一致します',
+    SudokuVariant.product => '点線のケージ内の数字の積が左上のターゲット値と一致します',
+    SudokuVariant.sandwich => '端の数字は、その行 / 列で 1 と 9 に挟まれた数字の合計です',
+    SudokuVariant.arrow => '丸の中の数字は、矢印が通るマスの数字の合計と一致します',
+    SudokuVariant.diagonal => '2 本の主対角線にも 1〜9 が重複なく入ります',
+    SudokuVariant.jigsaw => '9 個の不規則な連結領域が 3×3 ボックスを置き換え、各領域に 1〜9 が入ります',
+    SudokuVariant.thermo => '温度計ラインの数字は丸から先端に向かって必ず大きくなります',
+    SudokuVariant.antiKnight => 'ナイトの動きで移動できる位置に同じ数字は入れられません',
+    SudokuVariant.antiKing => '斜めを含む隣接マスに同じ数字は入れられません',
+    SudokuVariant.nonConsecutive => '上下左右に隣り合うマスの数字は 1 違いになってはいけません',
+    SudokuVariant.kropki => '白い点の両側は差が 1、黒い点の両側は 2 倍の関係です',
+    SudokuVariant.vx => 'V は両側の和が 5、X は両側の和が 10 になる印です',
+    SudokuVariant.germanWhisper => 'ささやきライン上の隣接マスは数字の差が 5 以上です',
+  };
 
   @override
   String get rankingTitle => 'ランキング';
@@ -1297,6 +1393,8 @@ class _JaStrings extends AppStrings {
       'Flutter で開発した数独アプリ。4×4 / 6×6 / 9×9 盤面と 4 段階の難易度に対応し、完全オフラインで動作します。すべての問題は唯一解です。';
   @override
   String get aboutVersion => 'バージョン';
+  @override
+  String get trayVersion => 'バージョン';
   @override
   String get aboutRepo => 'リポジトリ';
   @override
@@ -1495,22 +1593,52 @@ class _EsStrings extends AppStrings {
   @override
   String get advancedTitle => 'Avanzado';
   @override
-  String get advancedSubtitle => 'Más modos avanzados en preparación';
+  String get advancedSubtitle =>
+      'Trece variantes 9×9 con mejores tiempos y partidas guardadas propias';
   @override
-  String get advancedComingSoon => 'Próximamente';
+  String get advancedDifficultyHint =>
+      'Elige la dificultad y después una variante; todas usan tablero 9×9';
   @override
-  String get advancedFeature1Title => 'Variantes de sudoku';
+  String variantName(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => 'Sudoku Killer',
+    SudokuVariant.product => 'Sudoku Producto',
+    SudokuVariant.sandwich => 'Sudoku Sándwich',
+    SudokuVariant.arrow => 'Sudoku Flecha',
+    SudokuVariant.diagonal => 'Sudoku Diagonal',
+    SudokuVariant.jigsaw => 'Sudoku Jigsaw',
+    SudokuVariant.thermo => 'Sudoku Termo',
+    SudokuVariant.antiKnight => 'Sudoku Anti-Caballo',
+    SudokuVariant.antiKing => 'Sudoku Anti-Rey',
+    SudokuVariant.nonConsecutive => 'Sudoku No Consecutivo',
+    SudokuVariant.kropki => 'Sudoku Kropki',
+    SudokuVariant.vx => 'Sudoku V/X',
+    SudokuVariant.germanWhisper => 'Sudoku Susurro Alemán',
+  };
   @override
-  String get advancedFeature1Desc =>
-      'Reglas nuevas: diagonales, cajas irregulares';
-  @override
-  String get advancedFeature2Title => 'Desafío contrarreloj';
-  @override
-  String get advancedFeature2Desc => 'Resuelve puzzles contra el reloj';
-  @override
-  String get advancedFeature3Title => 'Puzzle diario';
-  @override
-  String get advancedFeature3Desc => 'Un puzzle fijo cada día';
+  String variantDesc(SudokuVariant variant) => switch (variant) {
+    SudokuVariant.killer => 'Los números de cada jaula discontinua suman el objetivo de arriba a la izquierda',
+    SudokuVariant.product => 'Los números de cada jaula discontinua multiplican el objetivo de arriba a la izquierda',
+    SudokuVariant.sandwich => 'Las pistas del borde dan la suma entre el 1 y el 9 en esa fila o columna',
+    SudokuVariant.arrow =>
+      'El número del círculo es la suma de los números a lo largo de su flecha',
+    SudokuVariant.diagonal =>
+      'Las dos diagonales principales también deben contener 1–9 sin repetir',
+    SudokuVariant.jigsaw => 'Nueve regiones conectadas irregulares sustituyen a las cajas 3×3, cada una con 1–9',
+    SudokuVariant.thermo =>
+      'Los números aumentan estrictamente del bulbo a la punta en cada termo',
+    SudokuVariant.antiKnight =>
+      'Dos números iguales no pueden estar a un salto de caballo',
+    SudokuVariant.antiKing =>
+      'Dos números iguales no pueden tocarse, ni siquiera en diagonal',
+    SudokuVariant.nonConsecutive =>
+      'Las casillas adyacentes en línea no pueden tener números consecutivos',
+    SudokuVariant.kropki =>
+      'Punto blanco: diferencia 1; punto negro: uno es el doble del otro',
+    SudokuVariant.vx =>
+      'La V indica suma 5 entre dos casillas; la X indica suma 10',
+    SudokuVariant.germanWhisper =>
+      'En una línea de susurro, los números adyacentes difieren al menos 5',
+  };
 
   @override
   String get rankingTitle => 'Ranking';
@@ -1603,6 +1731,8 @@ class _EsStrings extends AppStrings {
       'Aplicación de sudoku desarrollada con Flutter, compatible con tableros 4×4 / 6×6 / 9×9 y cuatro niveles de dificultad. Funciona sin conexión y todos los puzzles tienen solución única.';
   @override
   String get aboutVersion => 'Versión';
+  @override
+  String get trayVersion => 'Versión';
   @override
   String get aboutRepo => 'Repositorio';
   @override

@@ -61,7 +61,7 @@ class _HomePageState extends State<HomePage> {
           index: _index,
           children: <Widget>[
             LearnPage(controller: controller),
-            const AdvancedPage(),
+            AdvancedPage(controller: controller),
             RankingPage(controller: controller),
             SettingsPage(controller: controller),
           ],

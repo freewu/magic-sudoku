@@ -71,7 +71,7 @@ class SettingsPage extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 860),
+                  constraints: const BoxConstraints(maxWidth: double.infinity),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[

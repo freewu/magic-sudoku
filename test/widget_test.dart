@@ -6,6 +6,7 @@ import 'package:magic_sudoku/state/app_data.dart';
 import 'package:magic_sudoku/state/settings_controller.dart';
 import 'package:magic_sudoku/sudoku/sudoku_data.dart';
 import 'package:magic_sudoku/sudoku/sudoku_logic.dart';
+import 'package:magic_sudoku/sudoku/variant_data.dart';
 import 'package:magic_sudoku/theme/app_theme.dart';
 import 'package:magic_sudoku/ui/widgets/sudoku_board.dart';
 
@@ -72,7 +73,23 @@ void main() {
     await tester.tap(find.byKey(const Key('nav-advanced')));
     await tester.pumpAndSettle();
     expect(find.text(t.advancedTitle), findsWidgets);
-    expect(find.text(t.advancedComingSoon), findsOneWidget);
+    expect(find.text(t.variantName(SudokuVariant.killer)), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-arrow')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-diagonal')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-jigsaw')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-thermo')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-anti_knight')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-anti_king')), findsOneWidget);
+    expect(
+      find.byKey(const Key('variant-card-non_consecutive')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('variant-card-kropki')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-vx')), findsOneWidget);
+    expect(
+      find.byKey(const Key('variant-card-german_whisper')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('nav-ranking')));
     await tester.pumpAndSettle();
@@ -478,6 +495,46 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('高阶页：切换难度并进入变体对局，通关计入变体纪录', (WidgetTester tester) async {
+    final GameState saved = sampleVariantState();
+    final SettingsController controller = testController(
+      variantGames: <SudokuVariant, GameState>{SudokuVariant.killer: saved},
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-advanced')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.variantName(SudokuVariant.killer)), findsOneWidget);
+    expect(find.text(t.variantDesc(SudokuVariant.killer)), findsOneWidget);
+    expect(find.text(t.inProgress), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('advanced-difficulty-hard')));
+    await tester.pumpAndSettle();
+    expect(controller.defaultDifficulty, Difficulty.hard);
+
+    await tester.tap(find.byKey(const Key('variant-card-killer')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.variantName(SudokuVariant.killer)), findsWidgets);
+    expect(find.byKey(const Key('game-loading')), findsNothing);
+    expect(find.byType(SudokuBoard), findsOneWidget);
+
+    final int lastDigit = saved.solution[8][8];
+    await tester.tap(find.byKey(Key('game-num-$lastDigit')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('win-dialog')), findsOneWidget);
+    expect(controller.variantWinsOf(SudokuVariant.killer), 1);
+    expect(
+      controller.variantBestTime(SudokuVariant.killer, Difficulty.easy),
+      0,
+    );
+    expect(controller.savedVariantGame(SudokuVariant.killer), isNull);
+    expect(controller.data.recent.first.variant, SudokuVariant.killer);
+
+    await tester.tap(find.byKey(const Key('win-back')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.advancedTitle), findsWidgets);
+    await disposeApp(tester);
+  });
+
   testWidgets('排行页展示最佳纪录与最近记录', (WidgetTester tester) async {
     final SettingsController controller = SettingsController(
       initialData: AppData.initial().copyWith(
@@ -503,6 +560,13 @@ void main() {
             seconds: 180,
             at: DateTime(2025, 6, 2, 12).millisecondsSinceEpoch,
           ),
+          RecentRecord(
+            size: GridSize.nine,
+            difficulty: Difficulty.medium,
+            seconds: 300,
+            at: DateTime(2025, 6, 3, 12).millisecondsSinceEpoch,
+            variant: SudokuVariant.sandwich,
+          ),
         ],
       ),
       store: MemoryStore(),
@@ -522,7 +586,118 @@ void main() {
     );
     expect(find.text(formatTime(100)), findsWidgets);
     expect(find.text(formatTime(180)), findsWidgets);
+    expect(find.text(t.variantName(SudokuVariant.sandwich)), findsOneWidget);
     await disposeApp(tester);
+  });
+
+  testWidgets('棋盘可渲染十三种变体规则叠加层', (WidgetTester tester) async {
+    final GameState base = sampleVariantState();
+    GameState stateFor(VariantSpec spec) => GameState(
+      size: GridSize.nine,
+      puzzle: base.puzzle,
+      solution: base.solution,
+      grid: base.solution,
+      notes: emptyNotes(GridSize.nine),
+      difficulty: Difficulty.easy,
+      elapsed: 0,
+      solved: false,
+      variant: spec.variant,
+      spec: spec,
+    );
+    final VariantSpec cageSpec = VariantSpec(
+      variant: SudokuVariant.killer,
+      cages: <Cage>[
+        for (int r = 0; r < 9; r++)
+          Cage(cells: <int>[for (int c = 0; c < 9; c++) r * 9 + c], target: 45),
+      ],
+    );
+    final List<VariantSpec> specs = <VariantSpec>[
+      cageSpec,
+      VariantSpec(
+        variant: SudokuVariant.product,
+        cages: <Cage>[
+          for (int r = 0; r < 9; r++)
+            Cage(
+              cells: <int>[for (int c = 0; c < 9; c++) r * 9 + c],
+              target: 362880,
+            ),
+        ],
+      ),
+      const VariantSpec(
+        variant: SudokuVariant.arrow,
+        arrows: <Arrow>[
+          Arrow(circle: 0, arm: <int>[1, 2, 3]),
+          Arrow(circle: 80, arm: <int>[71]),
+        ],
+      ),
+      const VariantSpec(
+        variant: SudokuVariant.sandwich,
+        rowClues: <int?>[10, null, 0, null, null, null, null, null, 35],
+        colClues: <int?>[null, 12, null, null, null, null, null, null, 8],
+      ),
+      const VariantSpec(variant: SudokuVariant.diagonal),
+      VariantSpec(
+        variant: SudokuVariant.jigsaw,
+        regions: <List<int>>[
+          <int>[0, 1, 2, 3, 5, 6, 7, 8, 80],
+          ...kStandardBoxRegions.sublist(1, 8),
+          <int>[4, 60, 61, 62, 69, 70, 71, 78, 79],
+        ],
+      ),
+      const VariantSpec(
+        variant: SudokuVariant.thermo,
+        thermos: <Thermo>[
+          Thermo(cells: <int>[0, 1, 2, 11]),
+          Thermo(cells: <int>[20, 29]),
+        ],
+      ),
+      const VariantSpec(variant: SudokuVariant.antiKnight),
+      const VariantSpec(variant: SudokuVariant.antiKing),
+      const VariantSpec(variant: SudokuVariant.nonConsecutive),
+      const VariantSpec(
+        variant: SudokuVariant.kropki,
+        kropkiDots: <KropkiDot>[
+          KropkiDot(a: 0, b: 1, kind: KropkiKind.white),
+          KropkiDot(a: 4, b: 13, kind: KropkiKind.black),
+        ],
+      ),
+      const VariantSpec(
+        variant: SudokuVariant.vx,
+        vxClues: <VxClue>[
+          VxClue(a: 0, b: 1, kind: VxKind.v),
+          VxClue(a: 10, b: 19, kind: VxKind.x),
+        ],
+      ),
+      const VariantSpec(
+        variant: SudokuVariant.germanWhisper,
+        whispers: <WhisperLine>[
+          WhisperLine(cells: <int>[0, 1, 2]),
+          WhisperLine(cells: <int>[8, 17, 26]),
+        ],
+      ),
+    ];
+    for (final VariantSpec spec in specs) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 420,
+                height: 420,
+                child: SudokuBoard(
+                  state: stateFor(spec),
+                  selected: null,
+                  conflicts: const <int>{},
+                  onTapCell: (int r, int c) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('空数据排行页正常展示', (WidgetTester tester) async {

@@ -3,6 +3,8 @@ import 'package:magic_sudoku/state/app_data.dart';
 import 'package:magic_sudoku/state/settings_controller.dart';
 import 'package:magic_sudoku/sudoku/sudoku_data.dart';
 import 'package:magic_sudoku/sudoku/sudoku_logic.dart';
+import 'package:magic_sudoku/sudoku/variant_data.dart';
+import 'package:magic_sudoku/sudoku/variant_logic.dart';
 
 /// 测试用内存存储。
 class MemoryStore implements SettingsStore {
@@ -78,6 +80,33 @@ GameState sampleState({
   Difficulty difficulty = Difficulty.easy,
 }) => createState(samplePuzzle(board: board, difficulty: difficulty));
 
+/// 只差 (8, 8) 一格就完成的杀手数独题（每行一个和为 45 的笼）。
+GameState sampleVariantState() {
+  final Grid solution = generateSolution(GridSize.nine, SudokuRng(123));
+  final Grid puzzle = cloneGrid(solution);
+  puzzle[8][8] = 0;
+  final VariantSpec spec = VariantSpec(
+    variant: SudokuVariant.killer,
+    cages: <Cage>[
+      for (int r = 0; r < 9; r++)
+        Cage(
+          cells: <int>[for (int c = 0; c < 9; c++) r * 9 + c],
+          target: solution[r].fold<int>(0, (int sum, int v) => sum + v),
+        ),
+    ],
+  );
+  return createVariantState(
+    VariantPuzzle(
+      difficulty: Difficulty.easy,
+      puzzle: puzzle,
+      solution: solution,
+      clues: 80,
+      seed: 123,
+      spec: spec,
+    ),
+  );
+}
+
 /// 构造一个不展示欢迎弹窗、可按需注入存档与纪录的控制器。
 SettingsController testController({
   SettingsStore? store,
@@ -86,6 +115,9 @@ SettingsController testController({
   bool welcomed = true,
   List<RecentRecord>? recent,
   Difficulty? defaultDifficulty,
+  Map<SudokuVariant, int>? variantWins,
+  Map<SudokuVariant, Map<Difficulty, int>>? variantBestTimes,
+  Map<SudokuVariant, GameState>? variantGames,
 }) {
   final AppData data = AppData.initial().copyWith(
     welcomed: welcomed,
@@ -93,6 +125,9 @@ SettingsController testController({
     games: games,
     recent: recent,
     defaultDifficulty: defaultDifficulty,
+    variantWins: variantWins,
+    variantBestTimes: variantBestTimes,
+    variantGames: variantGames,
   );
   return SettingsController(initialData: data, store: store);
 }

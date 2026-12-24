@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
+import '../sudoku/variant_data.dart';
+import '../sudoku/variant_logic.dart';
 import 'app_data.dart';
 import 'settings_controller.dart';
 
@@ -28,6 +30,17 @@ class GameController extends ChangeNotifier {
     );
   }
 
+  /// 用高阶变体题目开局。
+  factory GameController.newVariantGame({
+    required SettingsController settings,
+    required VariantPuzzle puzzle,
+  }) {
+    return GameController(
+      settings: settings,
+      initialState: createVariantState(puzzle),
+    );
+  }
+
   final SettingsController settings;
   GameState _state;
   final List<GameState> _undoStack = <GameState>[];
@@ -40,13 +53,21 @@ class GameController extends ChangeNotifier {
 
   GameState get state => _state;
   GridSize get size => _state.size;
+  SudokuVariant? get variant => _state.variant;
   Difficulty get difficulty => _state.difficulty;
   int get elapsed => _state.elapsed;
   bool get solved => _state.solved;
   bool get canUndo => _undoStack.isNotEmpty && !_state.solved;
   WinResult? get winResult => _winResult;
   (int, int)? get lastHintCell => _lastHintCell;
-  int? get bestTime => settings.bestTime(size, difficulty);
+  int? get bestTime {
+    final SudokuVariant? currentVariant = _state.variant;
+    if (currentVariant != null) {
+      return settings.variantBestTime(currentVariant, difficulty);
+    }
+    return settings.bestTime(size, difficulty);
+  }
+
   bool get highlightSame => settings.highlightSame;
   bool get highlightPeers => settings.highlightPeers;
 
@@ -146,6 +167,8 @@ class GameController extends ChangeNotifier {
       difficulty: difficulty,
       elapsed: _state.elapsed,
       solved: _state.solved,
+      variant: _state.variant,
+      spec: _state.spec,
     );
     notifyListeners();
     _persist();
@@ -169,11 +192,18 @@ class GameController extends ChangeNotifier {
     _finishing = true;
     _stopTimer();
     final int seconds = _state.elapsed;
-    final WinResult result = await settings.recordWin(
-      size: _state.size,
-      difficulty: _state.difficulty,
-      seconds: seconds,
-    );
+    final SudokuVariant? currentVariant = _state.variant;
+    final WinResult result = currentVariant != null
+        ? await settings.recordVariantWin(
+            variant: currentVariant,
+            difficulty: _state.difficulty,
+            seconds: seconds,
+          )
+        : await settings.recordWin(
+            size: _state.size,
+            difficulty: _state.difficulty,
+            seconds: seconds,
+          );
     if (_disposed) return;
     _winResult = result;
     notifyListeners();

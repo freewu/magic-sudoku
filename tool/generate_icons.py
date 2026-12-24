@@ -163,11 +163,222 @@ def save(image: Image.Image, path: Path) -> Path:
     return path
 
 
+# ---------------------------------------------------------------- 托盘菜单图标
+# 托盘菜单项需要 32×32 的小图标；先用 4 倍画布绘制再缩小，保证边缘平滑。
+TRAY_ICON_FILES = {
+    "appearance.png",
+    "language.png",
+    "version.png",
+    "theme_system.png",
+    "theme_light.png",
+    "theme_dark.png",
+    "lang_zh_hans.png",
+    "lang_zh_hant.png",
+    "lang_en.png",
+    "lang_ja.png",
+    "lang_es.png",
+}
+
+TRAY_DRAW = 128
+TRAY_SIZE = 32
+
+TRAY_BLUE = (79, 156, 255, 255)
+TRAY_CYAN = (34, 211, 238, 255)
+TRAY_GREEN = (52, 211, 153, 255)
+TRAY_VIOLET = (192, 132, 252, 255)
+TRAY_ORANGE = (255, 122, 89, 255)
+TRAY_YELLOW = (251, 191, 36, 255)
+TRAY_RED = (255, 107, 107, 255)
+TRAY_WHITE = (233, 240, 250, 255)
+TRAY_DARK = (10, 14, 20, 255)
+
+
+def _star_points(
+    cx: float, cy: float, outer: float, inner: float, points: int = 5
+) -> list[tuple[float, float]]:
+    import math
+
+    result: list[tuple[float, float]] = []
+    for i in range(points * 2):
+        radius = outer if i % 2 == 0 else inner
+        angle = -math.pi / 2 + i * math.pi / points
+        result.append((cx + radius * math.cos(angle), cy + radius * math.sin(angle)))
+    return result
+
+
+def _tray_base(color: tuple[int, int, int, int]) -> tuple[Image.Image, ImageDraw.ImageDraw]:
+    image = Image.new("RGBA", (TRAY_DRAW, TRAY_DRAW), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(
+        (6, 6, TRAY_DRAW - 6, TRAY_DRAW - 6),
+        radius=26,
+        fill=color,
+    )
+    return image, draw
+
+
+def _render_appearance() -> Image.Image:
+    image, draw = _tray_base(TRAY_VIOLET)
+    draw.ellipse((32, 32, 96, 96), outline=TRAY_WHITE, width=8)
+    draw.pieslice((36, 36, 92, 92), start=90, end=270, fill=TRAY_WHITE)
+    return image
+
+
+def _render_language() -> Image.Image:
+    image, draw = _tray_base(TRAY_BLUE)
+    draw.ellipse((30, 30, 98, 98), outline=TRAY_WHITE, width=7)
+    draw.ellipse((54, 30, 74, 98), outline=TRAY_WHITE, width=5)
+    draw.line((32, 64, 96, 64), fill=TRAY_WHITE, width=5)
+    draw.arc((35, 36, 93, 92), start=200, end=340, fill=TRAY_WHITE, width=4)
+    draw.arc((35, 36, 93, 92), start=20, end=160, fill=TRAY_WHITE, width=4)
+    return image
+
+
+def _render_version() -> Image.Image:
+    image, draw = _tray_base(TRAY_GREEN)
+    draw.ellipse((28, 28, 100, 100), outline=TRAY_WHITE, width=8)
+    draw.ellipse((58, 42, 70, 54), fill=TRAY_WHITE)
+    draw.rounded_rectangle((57, 62, 71, 90), radius=5, fill=TRAY_WHITE)
+    return image
+
+
+def _render_theme_system() -> Image.Image:
+    image, draw = _tray_base(TRAY_CYAN)
+    draw.ellipse((30, 30, 98, 98), outline=TRAY_WHITE, width=7)
+    draw.pieslice((36, 36, 92, 92), start=270, end=90, fill=TRAY_WHITE)
+    draw.ellipse((72, 40, 96, 64), fill=TRAY_CYAN)
+    return image
+
+
+def _render_theme_light() -> Image.Image:
+    import math
+
+    image, draw = _tray_base(TRAY_YELLOW)
+    draw.ellipse((46, 46, 82, 82), fill=TRAY_WHITE)
+    for i in range(8):
+        angle = i * math.pi / 4
+        x1 = 64 + 30 * math.cos(angle)
+        y1 = 64 + 30 * math.sin(angle)
+        x2 = 64 + 42 * math.cos(angle)
+        y2 = 64 + 42 * math.sin(angle)
+        draw.line((x1, y1, x2, y2), fill=TRAY_WHITE, width=8)
+    return image
+
+
+def _render_theme_dark() -> Image.Image:
+    image, draw = _tray_base(TRAY_DARK)
+    draw.ellipse((34, 32, 94, 92), fill=TRAY_WHITE)
+    draw.ellipse((54, 22, 106, 74), fill=TRAY_DARK)
+    draw.polygon(
+        _star_points(88, 84, 9, 4),
+        fill=TRAY_WHITE,
+    )
+    return image
+
+
+def _render_lang_zh_hans() -> Image.Image:
+    image, draw = _tray_base((222, 41, 16, 255))
+    draw.polygon(_star_points(46, 44, 19, 8), fill=(255, 222, 0, 255))
+    for cx, cy in ((76, 30), (84, 44), (80, 62), (68, 74)):
+        draw.ellipse((cx - 4, cy - 4, cx + 4, cy + 4), fill=(255, 222, 0, 255))
+    return image
+
+
+def _render_lang_zh_hant() -> Image.Image:
+    image, draw = _tray_base((222, 41, 16, 255))
+    draw.rounded_rectangle((18, 18, 66, 60), radius=4, fill=(0, 66, 160, 255))
+    draw.ellipse((34, 31, 50, 47), fill=(255, 255, 255, 255))
+    for i in range(8):
+        import math
+
+        angle = i * math.pi / 4
+        x1 = 42 + 11 * math.cos(angle)
+        y1 = 39 + 11 * math.sin(angle)
+        x2 = 42 + 16 * math.cos(angle)
+        y2 = 39 + 16 * math.sin(angle)
+        draw.line((x1, y1, x2, y2), fill=(255, 255, 255, 255), width=4)
+    return image
+
+
+def _render_lang_en() -> Image.Image:
+    image, draw = _tray_base((1, 33, 105, 255))
+    # 简化的米字旗：白斜线、红斜线、白十字、红十字。
+    draw.line((8, 8, 120, 120), fill=(255, 255, 255, 255), width=18)
+    draw.line((120, 8, 8, 120), fill=(255, 255, 255, 255), width=18)
+    draw.line((8, 8, 120, 120), fill=(200, 16, 46, 255), width=8)
+    draw.line((120, 8, 8, 120), fill=(200, 16, 46, 255), width=8)
+    draw.rectangle((52, 6, 76, 122), fill=(255, 255, 255, 255))
+    draw.rectangle((6, 52, 122, 76), fill=(255, 255, 255, 255))
+    draw.rectangle((58, 6, 70, 122), fill=(200, 16, 46, 255))
+    draw.rectangle((6, 58, 122, 70), fill=(200, 16, 46, 255))
+    # 裁剪回圆角矩形形状。
+    mask = Image.new("L", (TRAY_DRAW, TRAY_DRAW), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle((6, 6, TRAY_DRAW - 6, TRAY_DRAW - 6), radius=26, fill=255)
+    image.putalpha(mask)
+    return image
+
+
+def _render_lang_ja() -> Image.Image:
+    image, draw = _tray_base((255, 255, 255, 255))
+    draw.rectangle((6, 18, TRAY_DRAW - 6, TRAY_DRAW - 18), fill=(255, 255, 255, 255))
+    draw.ellipse((42, 42, 86, 86), fill=(188, 0, 45, 255))
+    mask = Image.new("L", (TRAY_DRAW, TRAY_DRAW), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle((6, 6, TRAY_DRAW - 6, TRAY_DRAW - 6), radius=26, fill=255)
+    image.putalpha(mask)
+    return image
+
+
+def _render_lang_es() -> Image.Image:
+    image, draw = _tray_base((170, 21, 27, 255))
+    draw.rectangle((6, 42, TRAY_DRAW - 6, 86), fill=(241, 191, 0, 255))
+    draw.ellipse((38, 54, 56, 72), fill=(170, 21, 27, 255))
+    mask = Image.new("L", (TRAY_DRAW, TRAY_DRAW), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle((6, 6, TRAY_DRAW - 6, TRAY_DRAW - 6), radius=26, fill=255)
+    image.putalpha(mask)
+    return image
+
+
+TRAY_RENDERERS = {
+    "appearance.png": _render_appearance,
+    "language.png": _render_language,
+    "version.png": _render_version,
+    "theme_system.png": _render_theme_system,
+    "theme_light.png": _render_theme_light,
+    "theme_dark.png": _render_theme_dark,
+    "lang_zh_hans.png": _render_lang_zh_hans,
+    "lang_zh_hant.png": _render_lang_zh_hant,
+    "lang_en.png": _render_lang_en,
+    "lang_ja.png": _render_lang_ja,
+    "lang_es.png": _render_lang_es,
+}
+
+
+def tray_icon_dir() -> Path:
+    return ROOT / "assets/icon/tray"
+
+
+def render_tray_icons() -> list[Path]:
+    written: list[Path] = []
+    target = tray_icon_dir()
+    target.mkdir(parents=True, exist_ok=True)
+    for name in sorted(TRAY_ICON_FILES):
+        image = TRAY_RENDERERS[name]().resize((TRAY_SIZE, TRAY_SIZE), Image.LANCZOS)
+        path = target / name
+        image.save(path, format="PNG", optimize=True)
+        written.append(path)
+    return written
+
+
 def expected_files() -> list[Path]:
     files: list[Path] = []
     files.append(ROOT / "windows/runner/resources/app_icon.ico")
     files.append(ROOT / "linux/runner/resources/app_icon.png")
     files.append(ROOT / "assets/icon/app_icon.png")
+    for name in sorted(TRAY_ICON_FILES):
+        files.append(tray_icon_dir() / name)
     for name, _ in IOS_ICONS.items():
         files.append(ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset" / name)
     for name, _ in MACOS_ICONS.items():
@@ -192,6 +403,7 @@ def generate() -> list[Path]:
     # 保留一份主视觉（桌面图标 / 文档用）
     written.append(save(full_1024, ROOT / "assets/icon/app_icon.png"))
     written.append(save(rounded_1024, ROOT / "linux/runner/resources/app_icon.png"))
+    written.extend(render_tray_icons())
 
     # iOS：不透明满幅，系统自己裁圆角
     for name, size in IOS_ICONS.items():

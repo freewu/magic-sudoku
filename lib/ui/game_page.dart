@@ -9,6 +9,8 @@ import '../state/game_controller.dart';
 import '../state/settings_controller.dart';
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
+import '../sudoku/variant_data.dart';
+import '../sudoku/variant_logic.dart';
 import '../theme/app_theme.dart';
 import 'widgets/ambient_background.dart';
 import 'widgets/confirm_dialog.dart';
@@ -22,6 +24,7 @@ class GamePage extends StatefulWidget {
     required this.controller,
     required this.size,
     required this.difficulty,
+    this.variant,
   });
 
   final SettingsController controller;
@@ -29,6 +32,9 @@ class GamePage extends StatefulWidget {
 
   /// 没有未完成存档时新开一局使用的难度。
   final Difficulty difficulty;
+
+  /// 高阶变体类型；null 表示经典数独。
+  final SudokuVariant? variant;
 
   @override
   State<GamePage> createState() => _GamePageState();
@@ -47,7 +53,10 @@ class _GamePageState extends State<GamePage> {
   @override
   void initState() {
     super.initState();
-    final GameState? saved = widget.controller.savedGame(widget.size);
+    final SudokuVariant? variant = widget.variant;
+    final GameState? saved = variant != null
+        ? widget.controller.savedVariantGame(variant)
+        : widget.controller.savedGame(widget.size);
     if (saved != null) {
       _game = GameController(settings: widget.controller, initialState: saved);
       _selected = _firstEmpty(_game!.state);
@@ -56,19 +65,38 @@ class _GamePageState extends State<GamePage> {
     }
   }
 
+  GameController _buildPuzzle(Difficulty difficulty) {
+    final SudokuVariant? variant = widget.variant;
+    if (variant != null) {
+      final VariantPuzzle puzzle = generateVariantPuzzle(variant, difficulty);
+      return GameController.newVariantGame(
+        settings: widget.controller,
+        puzzle: puzzle,
+      );
+    }
+    final Puzzle puzzle = generatePuzzle(difficulty, size: widget.size);
+    return GameController.newGame(settings: widget.controller, puzzle: puzzle);
+  }
+
   Future<void> _generateInitial() async {
     await Future<void>.delayed(Duration.zero);
     if (!mounted) return;
-    final Puzzle puzzle = generatePuzzle(widget.difficulty, size: widget.size);
-    if (!mounted) return;
-    final GameController game = GameController.newGame(
-      settings: widget.controller,
-      puzzle: puzzle,
-    );
+    final GameController game = _buildPuzzle(widget.difficulty);
+    if (!mounted) {
+      game.discard();
+      game.dispose();
+      return;
+    }
     setState(() {
       _game = game;
       _selected = _firstEmpty(game.state);
     });
+  }
+
+  String _titleFor(GameController? game) {
+    final SudokuVariant? variant = widget.variant;
+    if (variant != null) return t.variantName(variant);
+    return t.gameTitle(game?.size.size ?? widget.size.size);
   }
 
   (int, int)? _firstEmpty(GameState state) {
@@ -216,15 +244,20 @@ class _GamePageState extends State<GamePage> {
       _hintIndex = null;
       _winDialogOpen = false;
     });
-    await widget.controller.clearGame(widget.size);
+    final SudokuVariant? variant = widget.variant;
+    if (variant != null) {
+      await widget.controller.clearVariantGame(variant);
+    } else {
+      await widget.controller.clearGame(widget.size);
+    }
     await Future<void>.delayed(Duration.zero);
     if (!mounted) return;
-    final Puzzle puzzle = generatePuzzle(difficulty, size: widget.size);
-    if (!mounted) return;
-    final GameController game = GameController.newGame(
-      settings: widget.controller,
-      puzzle: puzzle,
-    );
+    final GameController game = _buildPuzzle(difficulty);
+    if (!mounted) {
+      game.discard();
+      game.dispose();
+      return;
+    }
     setState(() {
       _game = game;
       _selected = _firstEmpty(game.state);
@@ -388,7 +421,7 @@ class _GamePageState extends State<GamePage> {
               ),
               const SizedBox(height: 16),
               Text(
-                t.gameTitle(widget.size.size),
+                _titleFor(null),
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
             ],
@@ -414,10 +447,14 @@ class _GamePageState extends State<GamePage> {
         final bool wide = constraints.maxWidth >= 980;
         final double horizontal = constraints.maxWidth >= 720 ? 24 : 14;
         final GameState state = game.state;
+        final VariantSpec? spec = state.spec;
+        final Set<int> conflicts = state.variant != null && spec != null
+            ? variantConflictSet(state.grid, spec)
+            : conflictSet(state.grid);
         final SudokuBoard board = SudokuBoard(
           state: state,
           selected: _selected,
-          conflicts: conflictSet(state.grid),
+          conflicts: conflicts,
           hintIndex: _hintIndex,
           highlightSame: game.highlightSame,
           highlightPeers: game.highlightPeers,
@@ -538,7 +575,7 @@ class _GamePageState extends State<GamePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      t.gameTitle(game.size.size),
+                      _titleFor(game),
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
@@ -547,7 +584,9 @@ class _GamePageState extends State<GamePage> {
                     ),
                     const SizedBox(height: 1),
                     Text(
-                      t.difficultyLabel(game.difficulty),
+                      widget.variant != null
+                          ? '${t.difficultyLabel(game.difficulty)} · 9×9'
+                          : t.difficultyLabel(game.difficulty),
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -1189,7 +1228,7 @@ class _WinDialog extends StatelessWidget {
                   ),
                   onPressed: () => Navigator.of(context).pop(_WinAction.learn),
                   child: Text(
-                    t.backToLearn,
+                    game.variant != null ? t.backLabel : t.backToLearn,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,

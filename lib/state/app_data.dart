@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_language.dart';
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
+import '../sudoku/variant_data.dart';
 
 /// 一条通关记录。
 @immutable
@@ -12,6 +13,7 @@ class RecentRecord {
     required this.difficulty,
     required this.seconds,
     required this.at,
+    this.variant,
   });
 
   final GridSize size;
@@ -21,6 +23,9 @@ class RecentRecord {
   /// 通关时间（毫秒时间戳）。
   final int at;
 
+  /// 高阶变体类型；null 表示经典数独。
+  final SudokuVariant? variant;
+
   DateTime get dateTime => DateTime.fromMillisecondsSinceEpoch(at);
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -28,6 +33,7 @@ class RecentRecord {
     'difficulty': difficulty.code,
     'seconds': seconds,
     'at': at,
+    if (variant != null) 'variant': variant!.code,
   };
 
   static RecentRecord? fromJson(Object? raw) {
@@ -50,6 +56,12 @@ class RecentRecord {
         seconds < 0) {
       return null;
     }
+    SudokuVariant? variant;
+    final Object? rawVariant = raw['variant'];
+    if (rawVariant != null) {
+      variant = SudokuVariant.fromCode(rawVariant.toString());
+      if (variant == null) return null;
+    }
     final int timestamp = at is num && at.isFinite
         ? at.toInt()
         : DateTime.now().millisecondsSinceEpoch;
@@ -58,6 +70,7 @@ class RecentRecord {
       difficulty: difficulty,
       seconds: seconds.floor(),
       at: timestamp,
+      variant: variant,
     );
   }
 }
@@ -99,6 +112,9 @@ class AppData {
     required this.bestTimes,
     required this.recent,
     required this.games,
+    required this.variantWins,
+    required this.variantBestTimes,
+    required this.variantGames,
   });
 
   /// 初始数据：未通关、默认设置。
@@ -114,6 +130,9 @@ class AppData {
       bestTimes: const <GridSize, Map<Difficulty, int>>{},
       recent: const <RecentRecord>[],
       games: const <GridSize, GameState>{},
+      variantWins: const <SudokuVariant, int>{},
+      variantBestTimes: const <SudokuVariant, Map<Difficulty, int>>{},
+      variantGames: const <SudokuVariant, GameState>{},
     );
   }
 
@@ -138,7 +157,29 @@ class AppData {
   /// 各宫格未完成的对局存档。
   final Map<GridSize, GameState> games;
 
+  /// 各高阶变体累计通关局数。
+  final Map<SudokuVariant, int> variantWins;
+
+  /// 各高阶变体各难度的最佳用时（秒）。
+  final Map<SudokuVariant, Map<Difficulty, int>> variantBestTimes;
+
+  /// 各高阶变体未完成的对局存档。
+  final Map<SudokuVariant, GameState> variantGames;
+
   int winsOf(GridSize size) => wins[size] ?? 0;
+
+  int variantWinsOf(SudokuVariant variant) => variantWins[variant] ?? 0;
+
+  /// 指定变体 / 难度的最佳用时（秒）。
+  int? variantBestTime(SudokuVariant variant, Difficulty difficulty) =>
+      variantBestTimes[variant]?[difficulty];
+
+  /// 指定变体的未完成对局存档。
+  GameState? savedVariantGame(SudokuVariant variant) {
+    final GameState? state = variantGames[variant];
+    if (state == null || state.variant != variant || state.solved) return null;
+    return state;
+  }
 
   /// 是否已解锁：4×4 默认解锁；其余需在上一档完成 [kUnlockWins] 局。
   bool isUnlocked(GridSize size) {
@@ -172,8 +213,13 @@ class AppData {
     return map.values.reduce((int a, int b) => a < b ? a : b);
   }
 
-  int get totalWins =>
+  int get classicWins =>
       wins.values.fold<int>(0, (int sum, int count) => sum + count);
+
+  int get totalVariantWins =>
+      variantWins.values.fold<int>(0, (int sum, int count) => sum + count);
+
+  int get totalWins => classicWins + totalVariantWins;
 
   /// 各宫格已解锁的存档对局（只保留仍解锁的宫格）。
   GameState? savedGame(GridSize size) {
@@ -192,6 +238,9 @@ class AppData {
     Map<GridSize, Map<Difficulty, int>>? bestTimes,
     List<RecentRecord>? recent,
     Map<GridSize, GameState>? games,
+    Map<SudokuVariant, int>? variantWins,
+    Map<SudokuVariant, Map<Difficulty, int>>? variantBestTimes,
+    Map<SudokuVariant, GameState>? variantGames,
   }) {
     return AppData(
       themeMode: themeMode ?? this.themeMode,
@@ -204,6 +253,9 @@ class AppData {
       bestTimes: bestTimes ?? this.bestTimes,
       recent: recent ?? this.recent,
       games: games ?? this.games,
+      variantWins: variantWins ?? this.variantWins,
+      variantBestTimes: variantBestTimes ?? this.variantBestTimes,
+      variantGames: variantGames ?? this.variantGames,
     );
   }
 
@@ -216,6 +268,21 @@ class AppData {
       next[size] = state;
     }
     return copyWith(games: Map<GridSize, GameState>.unmodifiable(next));
+  }
+
+  /// 写入 / 清除某变体的对局存档。
+  AppData withVariantGame(SudokuVariant variant, GameState? state) {
+    final Map<SudokuVariant, GameState> next = Map<SudokuVariant, GameState>.of(
+      variantGames,
+    );
+    if (state == null || state.solved) {
+      next.remove(variant);
+    } else {
+      next[variant] = state;
+    }
+    return copyWith(
+      variantGames: Map<SudokuVariant, GameState>.unmodifiable(next),
+    );
   }
 
   /// 记录一次通关：累计胜场、更新最佳用时与最近记录、清掉该宫格存档。
@@ -289,10 +356,72 @@ class AppData {
     );
   }
 
+  /// 记录一次高阶变体通关：累计胜场、更新最佳用时与最近记录、清掉该变体存档。
+  WinResult recordVariantWin({
+    required SudokuVariant variant,
+    required Difficulty difficulty,
+    required int seconds,
+    DateTime? at,
+  }) {
+    final int elapsed = seconds < 0 ? 0 : seconds;
+    final Map<SudokuVariant, int> nextWins = Map<SudokuVariant, int>.of(
+      variantWins,
+    );
+    nextWins[variant] = variantWinsOf(variant) + 1;
+
+    final Map<SudokuVariant, Map<Difficulty, int>> nextBest =
+        <SudokuVariant, Map<Difficulty, int>>{
+          for (final MapEntry<SudokuVariant, Map<Difficulty, int>> entry
+              in variantBestTimes.entries)
+            entry.key: Map<Difficulty, int>.of(entry.value),
+        };
+    final Map<Difficulty, int> variantBest = nextBest.putIfAbsent(
+      variant,
+      () => <Difficulty, int>{},
+    );
+    final int? previousBest = variantBest[difficulty];
+    final bool isNewBest = previousBest == null || elapsed < previousBest;
+    if (isNewBest) variantBest[difficulty] = elapsed;
+
+    final List<RecentRecord> nextRecent = <RecentRecord>[
+      RecentRecord(
+        size: kVariantSize,
+        difficulty: difficulty,
+        seconds: elapsed,
+        at: (at ?? DateTime.now()).millisecondsSinceEpoch,
+        variant: variant,
+      ),
+      ...recent,
+    ];
+    if (nextRecent.length > kMaxRecentRecords) {
+      nextRecent.removeRange(kMaxRecentRecords, nextRecent.length);
+    }
+
+    final Map<SudokuVariant, GameState> nextGames =
+        Map<SudokuVariant, GameState>.of(variantGames)..remove(variant);
+
+    final AppData next = copyWith(
+      variantWins: Map<SudokuVariant, int>.unmodifiable(nextWins),
+      variantBestTimes: Map<SudokuVariant, Map<Difficulty, int>>.unmodifiable(
+        nextBest.map(
+          (SudokuVariant key, Map<Difficulty, int> value) =>
+              MapEntry<SudokuVariant, Map<Difficulty, int>>(
+                key,
+                Map<Difficulty, int>.unmodifiable(value),
+              ),
+        ),
+      ),
+      recent: List<RecentRecord>.unmodifiable(nextRecent),
+      variantGames: Map<SudokuVariant, GameState>.unmodifiable(nextGames),
+    );
+    return WinResult(data: next, isNewBest: isNewBest, newlyUnlocked: null);
+  }
+
   /// 清空最佳用时与最近通关记录，不影响解锁进度与对局存档。
   AppData clearBestTimes() {
     return copyWith(
       bestTimes: const <GridSize, Map<Difficulty, int>>{},
+      variantBestTimes: const <SudokuVariant, Map<Difficulty, int>>{},
       recent: const <RecentRecord>[],
     );
   }
@@ -337,6 +466,23 @@ class AppData {
     'recent': recent.map((RecentRecord r) => r.toJson()).toList(),
     'games': <String, Object?>{
       for (final MapEntry<GridSize, GameState> entry in games.entries)
+        entry.key.code: entry.value.toJson(),
+    },
+    'variantWins': <String, Object?>{
+      for (final MapEntry<SudokuVariant, int> entry in variantWins.entries)
+        entry.key.code: entry.value,
+    },
+    'variantBestTimes': <String, Object?>{
+      for (final MapEntry<SudokuVariant, Map<Difficulty, int>> entry
+          in variantBestTimes.entries)
+        entry.key.code: <String, Object?>{
+          for (final MapEntry<Difficulty, int> best in entry.value.entries)
+            best.key.code: best.value,
+        },
+    },
+    'variantGames': <String, Object?>{
+      for (final MapEntry<SudokuVariant, GameState> entry
+          in variantGames.entries)
         entry.key.code: entry.value.toJson(),
     },
   };
@@ -407,6 +553,47 @@ class AppData {
       }
     }
 
+    final Map<SudokuVariant, int> variantWins = <SudokuVariant, int>{};
+    final Object? rawVariantWins = raw['variantWins'];
+    if (rawVariantWins is Map) {
+      for (final SudokuVariant variant in SudokuVariant.values) {
+        final Object? value = rawVariantWins[variant.code];
+        if (value is num && value.isFinite && value > 0) {
+          variantWins[variant] = value.floor();
+        }
+      }
+    }
+
+    final Map<SudokuVariant, Map<Difficulty, int>> variantBestTimes =
+        <SudokuVariant, Map<Difficulty, int>>{};
+    final Object? rawVariantBest = raw['variantBestTimes'];
+    if (rawVariantBest is Map) {
+      for (final SudokuVariant variant in SudokuVariant.values) {
+        final Object? rawMap = rawVariantBest[variant.code];
+        if (rawMap is! Map) continue;
+        final Map<Difficulty, int> parsed = <Difficulty, int>{};
+        for (final Difficulty difficulty in Difficulty.all) {
+          final Object? value = rawMap[difficulty.code];
+          if (value is num && value.isFinite && value >= 0) {
+            parsed[difficulty] = value.floor();
+          }
+        }
+        if (parsed.isNotEmpty) variantBestTimes[variant] = parsed;
+      }
+    }
+
+    final Map<SudokuVariant, GameState> variantGames =
+        <SudokuVariant, GameState>{};
+    final Object? rawVariantGames = raw['variantGames'];
+    if (rawVariantGames is Map) {
+      for (final SudokuVariant variant in SudokuVariant.values) {
+        final GameState? state = normalizeState(rawVariantGames[variant.code]);
+        if (state != null && state.variant == variant && !state.solved) {
+          variantGames[variant] = state;
+        }
+      }
+    }
+
     final AppData data = AppData(
       themeMode: parseThemeMode(raw['themeMode']),
       language:
@@ -433,6 +620,17 @@ class AppData {
       ),
       recent: List<RecentRecord>.unmodifiable(recent),
       games: Map<GridSize, GameState>.unmodifiable(games),
+      variantWins: Map<SudokuVariant, int>.unmodifiable(variantWins),
+      variantBestTimes: Map<SudokuVariant, Map<Difficulty, int>>.unmodifiable(
+        variantBestTimes.map(
+          (SudokuVariant key, Map<Difficulty, int> value) =>
+              MapEntry<SudokuVariant, Map<Difficulty, int>>(
+                key,
+                Map<Difficulty, int>.unmodifiable(value),
+              ),
+        ),
+      ),
+      variantGames: Map<SudokuVariant, GameState>.unmodifiable(variantGames),
     );
 
     // 未解锁宫格上的旧存档 / 旧胜场不显示（保留数据但不可进入）。

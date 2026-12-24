@@ -25,6 +25,8 @@ class AppPalette {
     required this.onError,
     required this.violet,
     required this.orange,
+    required this.kropkiWhite,
+    required this.kropkiBlack,
     required this.textPrimary,
     required this.textSecondary,
   });
@@ -53,6 +55,10 @@ class AppPalette {
   final Color violet;
   final Color orange;
 
+  /// Kropki 数独白点 / 黑点提示色。
+  final Color kropkiWhite;
+  final Color kropkiBlack;
+
   final Color textPrimary;
   final Color textSecondary;
 
@@ -79,6 +85,8 @@ const AppPalette kDarkPalette = AppPalette(
   onError: Color(0xFF22080A),
   violet: Color(0xFFC084FC),
   orange: Color(0xFFFF7A59),
+  kropkiWhite: Color(0xFFF8FAFC),
+  kropkiBlack: Color(0xFF0F172A),
   textPrimary: Color(0xFFE9F0FA),
   textSecondary: Color(0xFF93A4BB),
 );
@@ -103,6 +111,8 @@ const AppPalette kLightPalette = AppPalette(
   onError: Color(0xFFFFFFFF),
   violet: Color(0xFF7C3AED),
   orange: Color(0xFFDC6320),
+  kropkiWhite: Color(0xFFFFFFFF),
+  kropkiBlack: Color(0xFF101828),
   textPrimary: Color(0xFF101B2D),
   textSecondary: Color(0xFF5A6B83),
 );
@@ -136,6 +146,9 @@ abstract final class AppColors {
 
   static Color get violet => _active.violet;
   static Color get orange => _active.orange;
+
+  static Color get kropkiWhite => _active.kropkiWhite;
+  static Color get kropkiBlack => _active.kropkiBlack;
 
   static Color get textPrimary => _active.textPrimary;
   static Color get textSecondary => _active.textSecondary;
