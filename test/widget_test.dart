@@ -164,6 +164,12 @@ void main() {
     expect(find.byKey(const Key('grid-continue-4')), findsOneWidget);
     expect(find.byKey(const Key('grid-restart-4')), findsOneWidget);
     expect(find.text(t.restartLabel), findsOneWidget);
+    // “有未完成的对局”位于继续按钮下方。
+    final double continueBottom = tester
+        .getBottomLeft(find.byKey(const Key('grid-continue-4')))
+        .dy;
+    final double badgeTop = tester.getTopLeft(find.text(t.inProgress)).dy;
+    expect(badgeTop, greaterThan(continueBottom));
 
     await tester.tap(find.byKey(const Key('grid-restart-4')));
     await tester.pumpAndSettle();
