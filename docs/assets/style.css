@@ -435,17 +435,6 @@ html[data-theme="dark"] .site-header.is-scrolled {
   align-items: center;
 }
 
-.lang-picker .lang-globe {
-  position: absolute;
-  top: 50%;
-  left: 10px;
-  width: 16px;
-  height: 16px;
-  transform: translateY(-50%);
-  color: var(--muted);
-  pointer-events: none;
-}
-
 .lang-picker .chevron {
   position: absolute;
   top: 50%;
@@ -461,7 +450,7 @@ html[data-theme="dark"] .site-header.is-scrolled {
   -webkit-appearance: none;
   appearance: none;
   height: 38px;
-  padding: 0 28px 0 32px;
+  padding: 0 28px 0 12px;
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--surface);
@@ -1805,15 +1794,9 @@ html[data-theme="dark"] .badge {
   .lang-picker select {
     width: 112px;
     height: 36px;
-    padding-left: 29px;
+    padding-left: 10px;
     padding-right: 24px;
     font-size: 12px;
-  }
-
-  .lang-picker .lang-globe {
-    left: 8px;
-    width: 14px;
-    height: 14px;
   }
 
   .lang-picker .chevron {
