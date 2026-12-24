@@ -177,6 +177,8 @@ TRAY_ICON_FILES = {
     "lang_en.png",
     "lang_ja.png",
     "lang_es.png",
+    "show_window.png",
+    "quit.png",
 }
 
 TRAY_DRAW = 128
@@ -285,18 +287,65 @@ def _render_lang_zh_hans() -> Image.Image:
 
 
 def _render_lang_zh_hant() -> Image.Image:
-    image, draw = _tray_base((222, 41, 16, 255))
-    draw.rounded_rectangle((18, 18, 66, 60), radius=4, fill=(0, 66, 160, 255))
-    draw.ellipse((34, 31, 50, 47), fill=(255, 255, 255, 255))
-    for i in range(8):
-        import math
+    """香港区旗：红底 + 白色紫荆花（五瓣，瓣内有红星与红线）。"""
+    import math
 
-        angle = i * math.pi / 4
-        x1 = 42 + 11 * math.cos(angle)
-        y1 = 39 + 11 * math.sin(angle)
-        x2 = 42 + 16 * math.cos(angle)
-        y2 = 39 + 16 * math.sin(angle)
-        draw.line((x1, y1, x2, y2), fill=(255, 255, 255, 255), width=4)
+    image, draw = _tray_base((222, 41, 16, 255))
+    cx, cy = TRAY_DRAW / 2, TRAY_DRAW / 2
+    white = (255, 255, 255, 255)
+    red = (222, 41, 16, 255)
+    r0, r1 = 4.0, 38.0
+    petal_width = 12.5
+    twist = 0.42
+
+    def petal_center_angle(i: int, u: float) -> float:
+        # 屏幕坐标下 0 度朝右，-90 度朝上；顺时针扭转形成风车状。
+        return math.radians(i * 72 - 90) + twist * u
+
+    for i in range(5):
+        left_side: list[tuple[float, float]] = []
+        right_side: list[tuple[float, float]] = []
+        steps = 20
+        for step in range(steps + 1):
+            u = step / steps
+            radius = r0 + (r1 - r0) * u
+            half_width = petal_width * (math.sin(math.pi * u) ** 0.7)
+            dtheta = math.atan2(half_width, max(radius, 1.0))
+            angle = petal_center_angle(i, u)
+            left_side.append(
+                (cx + radius * math.cos(angle - dtheta),
+                 cy + radius * math.sin(angle - dtheta))
+            )
+            right_side.append(
+                (cx + radius * math.cos(angle + dtheta),
+                 cy + radius * math.sin(angle + dtheta))
+            )
+        draw.polygon(left_side + right_side[::-1], fill=white)
+
+        # 花蕊红线：沿花瓣中线连接花心与红星。
+        vein_points = []
+        for step in range(9):
+            u = 0.18 + (0.60 - 0.18) * step / 8
+            radius = r0 + (r1 - r0) * u
+            angle = petal_center_angle(i, u)
+            vein_points.append(
+                (cx + radius * math.cos(angle), cy + radius * math.sin(angle))
+            )
+        draw.line(vein_points, fill=red, width=3)
+
+        # 花瓣内的红色五角星。
+        u = 0.72
+        radius = r0 + (r1 - r0) * u
+        angle = petal_center_angle(i, u)
+        star_cx = cx + radius * math.cos(angle)
+        star_cy = cy + radius * math.sin(angle)
+        draw.polygon(
+            _star_points(star_cx, star_cy, 4.8, 2.0),
+            fill=red,
+        )
+
+    # 补齐花心，使五瓣自然相接。
+    draw.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=white)
     return image
 
 
@@ -330,6 +379,29 @@ def _render_lang_ja() -> Image.Image:
     return image
 
 
+def _render_show_window() -> Image.Image:
+    image, draw = _tray_base(TRAY_BLUE)
+    draw.rounded_rectangle((26, 30, 102, 100), radius=9, outline=TRAY_WHITE, width=7)
+    draw.line((32, 51, 96, 51), fill=TRAY_WHITE, width=6)
+    draw.ellipse((37, 37, 44, 44), fill=TRAY_WHITE)
+    draw.ellipse((51, 37, 58, 44), fill=TRAY_WHITE)
+    # 窗口内向上箭头，表示唤出并前置窗体。
+    draw.rounded_rectangle((59, 62, 69, 86), radius=5, fill=TRAY_WHITE)
+    draw.polygon(
+        ((64, 56), (48, 72), (80, 72)),
+        fill=TRAY_WHITE,
+    )
+    return image
+
+
+def _render_quit() -> Image.Image:
+    image, draw = _tray_base((239, 68, 68, 255))
+    # 电源符号：上方开口的圆环加竖线。
+    draw.arc((28, 34, 100, 106), start=-60, end=240, fill=TRAY_WHITE, width=10)
+    draw.rounded_rectangle((58, 24, 70, 68), radius=6, fill=TRAY_WHITE)
+    return image
+
+
 def _render_lang_es() -> Image.Image:
     image, draw = _tray_base((170, 21, 27, 255))
     draw.rectangle((6, 42, TRAY_DRAW - 6, 86), fill=(241, 191, 0, 255))
@@ -353,6 +425,8 @@ TRAY_RENDERERS = {
     "lang_en.png": _render_lang_en,
     "lang_ja.png": _render_lang_ja,
     "lang_es.png": _render_lang_es,
+    "show_window.png": _render_show_window,
+    "quit.png": _render_quit,
 }
 
 

@@ -7,16 +7,18 @@ import 'package:tray_manager/tray_manager.dart';
 import '../core/app_info.dart';
 import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
+import 'window_lifecycle_service.dart';
 
-/// 桌面端系统托盘：提供外观、界面语言与版本号入口。
+/// 桌面端系统托盘：提供显示窗体、外观、界面语言、版本号与退出入口。
 ///
 /// 使用 `tray_manager` 新版原生 API（`TrayIcon` / `Menu` / `MenuItem`），
 /// 每个菜单项都带有对应的小图标。设置变化时重建菜单与文案，并复用
-/// [SettingsController] 的持久化逻辑。
+/// [SettingsController] 的持久化逻辑；窗口关闭时隐藏到托盘。
 class TrayService {
   TrayService({required this.controller});
 
   final SettingsController controller;
+  final WindowLifecycleService _windowLifecycle = WindowLifecycleService();
 
   TrayIcon? _trayIcon;
   Menu? _menu;
@@ -53,6 +55,8 @@ class TrayService {
       tray.addListener((TrayIconEvent _) {});
       tray.setContextMenuTrigger(ContextMenuTrigger.rightClicked);
       tray.setVisible(true);
+      // 托盘就绪后再接管窗口关闭，避免托盘不可用时隐藏窗口导致无法找回。
+      await _windowLifecycle.attach();
     } catch (error) {
       debugPrint('TrayService init failed: $error');
     }
@@ -77,14 +81,31 @@ class TrayService {
     final Menu? menu = Menu.create();
     if (menu == null) return;
 
+    _addShowWindowItem(menu);
     _addAppearanceItem(menu);
     _addLanguageItem(menu);
     _addVersionItem(menu);
+    _addQuitItem(menu);
 
     final Menu? old = _menu;
     _menu = menu;
     tray.setContextMenu(menu);
     old?.dispose();
+  }
+
+  void _addShowWindowItem(Menu menu) {
+    final MenuItem? item = MenuItem.createWithLabelAndType(
+      t.trayShowWindow,
+      MenuItemType.normal,
+    );
+    if (item == null) return;
+    item.addListener((MenuEvent event) {
+      if (event is MenuItemClickedEvent) {
+        _windowLifecycle.show();
+      }
+    });
+    menu.addItem(item);
+    _setIcon(item, 'show_window.png');
   }
 
   void _addAppearanceItem(Menu menu) {
@@ -155,6 +176,21 @@ class TrayService {
     root.submenu = submenu;
   }
 
+  void _addQuitItem(Menu menu) {
+    final MenuItem? item = MenuItem.createWithLabelAndType(
+      t.trayQuit,
+      MenuItemType.normal,
+    );
+    if (item == null) return;
+    item.addListener((MenuEvent event) {
+      if (event is MenuItemClickedEvent) {
+        _windowLifecycle.quit();
+      }
+    });
+    menu.addItem(item);
+    _setIcon(item, 'quit.png');
+  }
+
   void _addVersionItem(Menu menu) {
     final MenuItem? item = MenuItem.createWithLabelAndType(
       '${t.trayVersion} $kAppVersion',
@@ -191,6 +227,7 @@ class TrayService {
     if (_disposed) return;
     _disposed = true;
     if (_initialized) controller.removeListener(_handleControllerChanged);
+    _windowLifecycle.dispose();
     final TrayIcon? tray = _trayIcon;
     if (tray != null) {
       try {

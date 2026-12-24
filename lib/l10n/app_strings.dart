@@ -157,6 +157,8 @@ abstract class AppStrings {
   String get aboutLinkCopied;
   String get settingsFootnote;
   String get trayVersion;
+  String get trayShowWindow;
+  String get trayQuit;
 }
 
 class _ZhHansStrings extends AppStrings {
@@ -452,6 +454,10 @@ class _ZhHansStrings extends AppStrings {
   String get aboutVersion => '版本';
   @override
   String get trayVersion => '版本号';
+  @override
+  String get trayShowWindow => '显示窗体';
+  @override
+  String get trayQuit => '退出';
   @override
   String get aboutRepo => '仓库';
   @override
@@ -755,6 +761,10 @@ class _ZhHantStrings extends AppStrings {
   String get aboutVersion => '版本';
   @override
   String get trayVersion => '版本號';
+  @override
+  String get trayShowWindow => '顯示視窗';
+  @override
+  String get trayQuit => '退出';
   @override
   String get aboutRepo => '倉庫';
   @override
@@ -1093,6 +1103,10 @@ class _EnStrings extends AppStrings {
   @override
   String get trayVersion => 'Version';
   @override
+  String get trayShowWindow => 'Show Window';
+  @override
+  String get trayQuit => 'Quit';
+  @override
   String get aboutRepo => 'Repository';
   @override
   String get aboutRepoAction => 'Copy repository URL';
@@ -1395,6 +1409,10 @@ class _JaStrings extends AppStrings {
   String get aboutVersion => 'バージョン';
   @override
   String get trayVersion => 'バージョン';
+  @override
+  String get trayShowWindow => 'ウィンドウを表示';
+  @override
+  String get trayQuit => '終了';
   @override
   String get aboutRepo => 'リポジトリ';
   @override
@@ -1733,6 +1751,10 @@ class _EsStrings extends AppStrings {
   String get aboutVersion => 'Versión';
   @override
   String get trayVersion => 'Versión';
+  @override
+  String get trayShowWindow => 'Mostrar ventana';
+  @override
+  String get trayQuit => 'Salir';
   @override
   String get aboutRepo => 'Repositorio';
   @override
