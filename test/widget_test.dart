@@ -1,0 +1,527 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:magic_sudoku/app.dart';
+import 'package:magic_sudoku/l10n/app_i18n.dart';
+import 'package:magic_sudoku/state/app_data.dart';
+import 'package:magic_sudoku/state/settings_controller.dart';
+import 'package:magic_sudoku/sudoku/sudoku_data.dart';
+import 'package:magic_sudoku/sudoku/sudoku_logic.dart';
+import 'package:magic_sudoku/theme/app_theme.dart';
+import 'package:magic_sudoku/ui/widgets/sudoku_board.dart';
+
+import 'test_helpers.dart';
+
+Future<void> pumpApp(
+  WidgetTester tester,
+  SettingsController controller, {
+  Size size = const Size(1120, 900),
+}) async {
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  await tester.pumpWidget(MagicSudokuApp(controller: controller));
+  await tester.pumpAndSettle();
+}
+
+Future<void> disposeApp(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump();
+}
+
+String textOf(WidgetTester tester, Key key) =>
+    tester.widget<Text>(find.byKey(key)).data ?? '';
+
+void main() {
+  testWidgets('首次启动展示欢迎引导，关闭后不再出现', (WidgetTester tester) async {
+    final MemoryStore store = MemoryStore();
+    final SettingsController controller = testController(
+      store: store,
+      welcomed: false,
+    );
+    await pumpApp(tester, controller);
+
+    expect(find.byKey(const Key('welcome-dialog')), findsOneWidget);
+    expect(find.text(t.welcomeTitle), findsOneWidget);
+    expect(find.text(t.welcomeStep1Title), findsOneWidget);
+    expect(find.text(t.welcomeGetStarted), findsOneWidget);
+    expect(controller.welcomed, isFalse);
+
+    await tester.tap(find.byKey(const Key('welcome-start')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('welcome-dialog')), findsNothing);
+    expect(controller.welcomed, isTrue);
+    expect(store.contents, isNotNull);
+
+    // 重新从存储加载，模拟再次启动：不再展示引导。
+    await disposeApp(tester);
+    final SettingsController reloaded = await SettingsController.load(
+      store: store,
+      systemLanguage: AppLanguage.zhHans,
+    );
+    expect(reloaded.welcomed, isTrue);
+    await pumpApp(tester, reloaded);
+    expect(find.byKey(const Key('welcome-dialog')), findsNothing);
+    await disposeApp(tester);
+  });
+
+  testWidgets('宽屏侧边导航切换四个页面', (WidgetTester tester) async {
+    final SettingsController controller = testController();
+    await pumpApp(tester, controller);
+    expect(find.text(t.learnTitle), findsWidgets);
+    expect(find.text(t.learnUnlockHint), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-advanced')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.advancedTitle), findsWidgets);
+    expect(find.text(t.advancedComingSoon), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('nav-ranking')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.rankingTitle), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('nav-settings')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.settingsTitle), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('nav-learn')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.learnTitle), findsWidgets);
+    await disposeApp(tester);
+  });
+
+  testWidgets('窄屏使用底部导航且各页面无布局溢出', (WidgetTester tester) async {
+    final SettingsController controller = testController();
+    await pumpApp(tester, controller, size: const Size(400, 860));
+    expect(find.text(t.learnTitle), findsWidgets);
+    expect(find.byKey(const Key('nav-learn')), findsOneWidget);
+
+    for (final String id in <String>[
+      'advanced',
+      'ranking',
+      'settings',
+      'learn',
+    ]) {
+      await tester.tap(find.byKey(Key('nav-$id')));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text(t.learnTitle), findsWidgets);
+    await disposeApp(tester);
+  });
+
+  testWidgets('入门页：未解锁宫格点击提示剩余局数，存档显示继续', (WidgetTester tester) async {
+    final SettingsController controller = testController(
+      wins: <GridSize, int>{GridSize.four: kUnlockWins - 1},
+      games: <GridSize, GameState>{GridSize.four: sampleState()},
+    );
+    await pumpApp(tester, controller);
+    expect(find.text(t.inProgress), findsOneWidget);
+    expect(find.text(t.continueLabel), findsOneWidget);
+
+    // 6×6 仍未解锁：点击只弹提示，不进入对局。
+    await tester.tap(find.byKey(const Key('grid-card-6')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.text(t.unlockRemaining(1, 6)),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(t.gameTitle(6)), findsNothing);
+
+    // 4×4 已解锁：进入对局。
+    await tester.tap(find.byKey(const Key('grid-card-4')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.gameTitle(4)), findsOneWidget);
+    expect(find.byType(SudokuBoard), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('对局页：填数 / 候选 / 擦除 / 撤销 / 提示 / 冲突 / 重开 / 新游戏', (
+    WidgetTester tester,
+  ) async {
+    final SettingsController controller = testController(
+      games: <GridSize, GameState>{GridSize.four: sampleState()},
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('grid-card-4')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.gameTitle(4)), findsOneWidget);
+    expect(textOf(tester, const Key('stat-empty')), '7');
+    expect(textOf(tester, const Key('stat-best')), '--:--');
+    expect(find.byKey(const Key('cell-0-1')), findsOneWidget);
+
+    // 填数
+    await tester.tap(find.byKey(const Key('cell-0-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-2')));
+    await tester.pump();
+    expect(textOf(tester, const Key('stat-empty')), '6');
+    expect(controller.savedGame(GridSize.four)!.grid[0][1], 2);
+
+    // 冲突高亮
+    await tester.tap(find.byKey(const Key('cell-1-0')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-1')));
+    await tester.pump();
+    final SudokuBoard board = tester.widget<SudokuBoard>(
+      find.byType(SudokuBoard),
+    );
+    expect(board.conflicts, contains(1 * 4 + 0));
+    expect(board.conflicts, contains(0));
+    expect(board.selected, (1, 0));
+
+    // 撤销
+    await tester.tap(find.byKey(const Key('game-action-undo')));
+    await tester.pump();
+    expect(controller.savedGame(GridSize.four)!.grid[1][0], 0);
+    expect(find.text(t.undoDone), findsOneWidget);
+
+    // 候选模式
+    await tester.tap(find.byKey(const Key('game-action-notes')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('cell-0-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-3')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-1')));
+    await tester.pump();
+    expect(
+      noteValues(
+        controller.savedGame(GridSize.four)!.notes[0][2],
+        GridSize.four,
+      ),
+      <int>[1, 3],
+    );
+    // 再点一次取消候选 1
+    await tester.tap(find.byKey(const Key('game-num-1')));
+    await tester.pump();
+    expect(
+      noteValues(
+        controller.savedGame(GridSize.four)!.notes[0][2],
+        GridSize.four,
+      ),
+      <int>[3],
+    );
+    // 退出候选模式后擦除：清空候选
+    await tester.tap(find.byKey(const Key('game-action-notes')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-action-erase')));
+    await tester.pump();
+    expect(controller.savedGame(GridSize.four)!.notes[0][2], 0);
+
+    // 擦除已有数字
+    await tester.tap(find.byKey(const Key('cell-0-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-action-erase')));
+    await tester.pump();
+    expect(controller.savedGame(GridSize.four)!.grid[0][1], 0);
+    expect(textOf(tester, const Key('stat-empty')), '7');
+
+    // 提示
+    await tester.tap(find.byKey(const Key('game-action-hint')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(textOf(tester, const Key('stat-empty')), '6');
+    // 找到被提示填入的正确数字
+    final GameState hinted = controller.savedGame(GridSize.four)!;
+    int correctHintCells = 0;
+    for (int r = 0; r < 4; r++) {
+      for (int c = 0; c < 4; c++) {
+        if (hinted.puzzle[r][c] == 0 &&
+            hinted.grid[r][c] != 0 &&
+            hinted.grid[r][c] == hinted.solution[r][c]) {
+          correctHintCells++;
+        }
+      }
+    }
+    expect(correctHintCells, 1);
+
+    // 重新开始：有进度先确认，取消保留，确认后恢复题面
+    await tester.tap(find.byKey(const Key('game-action-restart')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-cancel')));
+    await tester.pumpAndSettle();
+    expect(controller.savedGame(GridSize.four)!.grid, isNot(samplePuzzle4));
+
+    await tester.tap(find.byKey(const Key('game-action-restart')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    final GameState restarted = controller.savedGame(GridSize.four)!;
+    expect(restarted.grid, samplePuzzle4);
+    expect(
+      restarted.notes.every((List<int> row) => row.every((int v) => v == 0)),
+      isTrue,
+    );
+    expect(textOf(tester, const Key('stat-empty')), '7');
+
+    // 新游戏：有进度需确认，确认后生成新题
+    await tester.tap(find.byKey(const Key('cell-0-1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-new')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsNothing);
+    expect(find.byType(SudokuBoard), findsOneWidget);
+    // 新题已生成：与旧题面不同（由随机种子生成，理论上可能相同，但提示数均合法）
+    final SudokuBoard newBoard = tester.widget<SudokuBoard>(
+      find.byType(SudokuBoard),
+    );
+    expect(newBoard.state.grid, newBoard.state.puzzle);
+    expect(
+      emptyCount(newBoard.state),
+      lessThanOrEqualTo(4 * 4 - targetClues(GridSize.four, Difficulty.easy)),
+    );
+
+    // 返回入门页
+    await tester.tap(find.byKey(const Key('game-back')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.learnTitle), findsWidgets);
+    await disposeApp(tester);
+  });
+
+  testWidgets('通关：弹窗显示新纪录与解锁提示，再来一局', (WidgetTester tester) async {
+    final SettingsController controller = testController(
+      wins: <GridSize, int>{GridSize.four: kUnlockWins - 1},
+      games: <GridSize, GameState>{
+        GridSize.four: sampleState(board: nearCompletePuzzle4),
+      },
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('grid-card-4')));
+    await tester.pumpAndSettle();
+    expect(textOf(tester, const Key('stat-empty')), '1');
+
+    await tester.tap(find.byKey(const Key('cell-3-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-2')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('win-dialog')), findsOneWidget);
+    expect(find.text(t.solvedTitle), findsOneWidget);
+    expect(find.text(t.solvedNewRecord), findsOneWidget);
+    expect(find.text(t.solvedUnlock(6)), findsOneWidget);
+    expect(controller.winsOf(GridSize.four), kUnlockWins);
+    expect(controller.isUnlocked(GridSize.six), isTrue);
+    expect(controller.bestTime(GridSize.four, Difficulty.easy), isNotNull);
+    expect(controller.savedGame(GridSize.four), isNull);
+
+    // 再来一局：关闭弹窗并生成新题
+    await tester.tap(find.byKey(const Key('win-play-again')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('win-dialog')), findsNothing);
+    expect(find.byType(SudokuBoard), findsOneWidget);
+    expect(find.byKey(const Key('game-loading')), findsNothing);
+    await disposeApp(tester);
+  });
+
+  testWidgets('通关：返回入门后 6×6 卡片解锁', (WidgetTester tester) async {
+    final SettingsController controller = testController(
+      wins: <GridSize, int>{GridSize.four: kUnlockWins - 1},
+      games: <GridSize, GameState>{
+        GridSize.four: sampleState(board: nearCompletePuzzle4),
+      },
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('grid-card-4')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('cell-3-2')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('game-num-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('win-back')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.learnTitle), findsWidgets);
+    final Finder sixCard = find.byKey(const Key('grid-card-6'));
+    expect(
+      find.descendant(of: sixCard, matching: find.text(t.unlockedLabel)),
+      findsOneWidget,
+    );
+    // 现在可以进入 6×6 对局
+    await tester.tap(sixCard);
+    await tester.pumpAndSettle();
+    expect(find.text(t.gameTitle(6)), findsOneWidget);
+    expect(find.byType(SudokuBoard), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('设置页：主题 / 语言 / 默认难度 / 高亮开关', (WidgetTester tester) async {
+    final SettingsController controller = testController();
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-settings')));
+    await tester.pumpAndSettle();
+
+    // 主题
+    await tester.tap(find.byKey(const Key('settings-theme-light')));
+    await tester.pumpAndSettle();
+    expect(controller.themeMode, ThemeMode.light);
+    expect(AppColors.active.isDark, isFalse);
+    await tester.tap(find.byKey(const Key('settings-theme-dark')));
+    await tester.pumpAndSettle();
+    expect(controller.themeMode, ThemeMode.dark);
+    expect(AppColors.active.isDark, isTrue);
+
+    // 语言
+    await tester.tap(find.byKey(const Key('settings-language-en')));
+    await tester.pumpAndSettle();
+    expect(controller.language, AppLanguage.en);
+    expect(find.text(t.settingsTitle), findsWidgets);
+    expect(t.settingsTitle, 'Settings');
+    await tester.tap(find.byKey(const Key('settings-language-zh-Hans')));
+    await tester.pumpAndSettle();
+    expect(controller.language, AppLanguage.zhHans);
+    expect(find.text(t.settingsTitle), findsWidgets);
+
+    // 默认难度
+    await tester.tap(find.byKey(const Key('settings-difficulty-hard')));
+    await tester.pumpAndSettle();
+    expect(controller.defaultDifficulty, Difficulty.hard);
+
+    // 高亮开关
+    final Finder sameSwitch = find.byKey(const Key('settings-highlight-same'));
+    await tester.ensureVisible(sameSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(sameSwitch);
+    await tester.pump();
+    expect(controller.highlightSame, isFalse);
+    final Finder peersSwitch = find.byKey(
+      const Key('settings-highlight-peers'),
+    );
+    await tester.ensureVisible(peersSwitch);
+    await tester.pumpAndSettle();
+    await tester.tap(peersSwitch);
+    await tester.pump();
+    expect(controller.highlightPeers, isFalse);
+    await disposeApp(tester);
+  });
+
+  testWidgets('设置页：清空纪录与重置进度需确认', (WidgetTester tester) async {
+    final SettingsController controller = SettingsController(
+      initialData: AppData.initial().copyWith(
+        themeMode: ThemeMode.dark,
+        defaultDifficulty: Difficulty.hard,
+        welcomed: true,
+        wins: <GridSize, int>{GridSize.four: kUnlockWins, GridSize.six: 2},
+        bestTimes: <GridSize, Map<Difficulty, int>>{
+          GridSize.four: <Difficulty, int>{Difficulty.easy: 42},
+        },
+        recent: <RecentRecord>[
+          RecentRecord(
+            size: GridSize.four,
+            difficulty: Difficulty.easy,
+            seconds: 42,
+            at: 1000,
+          ),
+        ],
+        games: <GridSize, GameState>{GridSize.four: sampleState()},
+      ),
+      store: MemoryStore(),
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-settings')));
+    await tester.pumpAndSettle();
+
+    // 清空最佳纪录
+    final Finder clearButton = find.byKey(const Key('settings-clear-best'));
+    await tester.ensureVisible(clearButton);
+    await tester.pumpAndSettle();
+    await tester.tap(clearButton);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    expect(controller.bestTime(GridSize.four, Difficulty.easy), isNull);
+    expect(controller.data.recent, isEmpty);
+    expect(controller.winsOf(GridSize.four), kUnlockWins);
+    expect(find.text(t.clearedBestToast), findsOneWidget);
+
+    // 重置进度：先取消
+    final Finder resetButton = find.byKey(const Key('settings-reset-progress'));
+    await tester.ensureVisible(resetButton);
+    await tester.pumpAndSettle();
+    await tester.tap(resetButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-cancel')));
+    await tester.pumpAndSettle();
+    expect(controller.winsOf(GridSize.four), kUnlockWins);
+
+    // 再确认
+    await tester.tap(resetButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    expect(controller.winsOf(GridSize.four), 0);
+    expect(controller.winsOf(GridSize.six), 0);
+    expect(controller.isUnlocked(GridSize.six), isFalse);
+    expect(controller.savedGame(GridSize.four), isNull);
+    expect(controller.themeMode, ThemeMode.dark);
+    expect(controller.defaultDifficulty, Difficulty.hard);
+    expect(find.text(t.resetProgressToast), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('排行页展示最佳纪录与最近记录', (WidgetTester tester) async {
+    final SettingsController controller = SettingsController(
+      initialData: AppData.initial().copyWith(
+        welcomed: true,
+        wins: <GridSize, int>{GridSize.four: kUnlockWins, GridSize.six: 1},
+        bestTimes: <GridSize, Map<Difficulty, int>>{
+          GridSize.four: <Difficulty, int>{
+            Difficulty.easy: 65,
+            Difficulty.medium: 100,
+          },
+          GridSize.six: <Difficulty, int>{Difficulty.easy: 180},
+        },
+        recent: <RecentRecord>[
+          RecentRecord(
+            size: GridSize.four,
+            difficulty: Difficulty.easy,
+            seconds: 65,
+            at: DateTime(2025, 6, 1, 12).millisecondsSinceEpoch,
+          ),
+          RecentRecord(
+            size: GridSize.six,
+            difficulty: Difficulty.easy,
+            seconds: 180,
+            at: DateTime(2025, 6, 2, 12).millisecondsSinceEpoch,
+          ),
+        ],
+      ),
+      store: MemoryStore(),
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-ranking')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('best-4-easy')), findsOneWidget);
+    expect(find.byKey(const Key('best-4-medium')), findsOneWidget);
+    expect(find.byKey(const Key('best-6-easy')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('best-4-easy')),
+        matching: find.text(formatTime(65)),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(formatTime(100)), findsWidgets);
+    expect(find.text(formatTime(180)), findsWidgets);
+    await disposeApp(tester);
+  });
+
+  testWidgets('空数据排行页正常展示', (WidgetTester tester) async {
+    final SettingsController controller = testController();
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-ranking')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.rankingTitle), findsWidgets);
+    expect(find.byKey(const Key('best-4-easy')), findsOneWidget);
+    await disposeApp(tester);
+  });
+}

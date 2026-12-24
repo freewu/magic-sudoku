@@ -1,0 +1,153 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+
+import '../l10n/app_language.dart';
+import '../services/settings_store.dart';
+import '../sudoku/sudoku_data.dart';
+import '../sudoku/sudoku_logic.dart';
+import 'app_data.dart';
+
+/// 全局状态控制器：持有 [AppData]，把每次修改写到 [SettingsStore]。
+///
+/// 界面只读 [data]，通过下面的 `set*` / `recordWin` / `saveGame` 修改。
+/// 存储失败不会影响游戏进行（下次修改会重试）。
+class SettingsController extends ChangeNotifier {
+  SettingsController({
+    AppData? initialData,
+    AppLanguage systemLanguage = AppLanguage.zhHans,
+    this.store,
+  }) : _data = initialData ?? AppData.initial(language: systemLanguage);
+
+  /// 从存储读取初始数据；读不到或解析失败时按系统语言初始化。
+  static Future<SettingsController> load({
+    required SettingsStore store,
+    required AppLanguage systemLanguage,
+  }) async {
+    AppData data;
+    try {
+      final String? raw = await store.read();
+      if (raw == null || raw.trim().isEmpty) {
+        data = AppData.initial(language: systemLanguage);
+      } else {
+        data = AppData.fromJson(
+          jsonDecode(raw),
+          fallbackLanguage: systemLanguage,
+        );
+      }
+    } catch (_) {
+      data = AppData.initial(language: systemLanguage);
+    }
+    return SettingsController(
+      initialData: data,
+      systemLanguage: systemLanguage,
+      store: store,
+    );
+  }
+
+  final SettingsStore? store;
+  AppData _data;
+
+  AppData get data => _data;
+
+  ThemeMode get themeMode => _data.themeMode;
+  AppLanguage get language => _data.language;
+  Difficulty get defaultDifficulty => _data.defaultDifficulty;
+  bool get highlightSame => _data.highlightSame;
+  bool get highlightPeers => _data.highlightPeers;
+  bool get welcomed => _data.welcomed;
+
+  int winsOf(GridSize size) => _data.winsOf(size);
+  bool isUnlocked(GridSize size) => _data.isUnlocked(size);
+  int? bestTime(GridSize size, Difficulty difficulty) =>
+      _data.bestTime(size, difficulty);
+  int? overallBest(GridSize size) => _data.overallBest(size);
+  GameState? savedGame(GridSize size) => _data.savedGame(size);
+
+  Future<void> setThemeMode(ThemeMode mode) {
+    if (mode == _data.themeMode) return Future<void>.value();
+    return _update(_data.copyWith(themeMode: mode));
+  }
+
+  Future<void> setLanguage(AppLanguage language) {
+    if (language == _data.language) return Future<void>.value();
+    return _update(_data.copyWith(language: language));
+  }
+
+  Future<void> setDefaultDifficulty(Difficulty difficulty) {
+    if (difficulty == _data.defaultDifficulty) return Future<void>.value();
+    return _update(_data.copyWith(defaultDifficulty: difficulty));
+  }
+
+  Future<void> setHighlightSame(bool value) {
+    if (value == _data.highlightSame) return Future<void>.value();
+    return _update(_data.copyWith(highlightSame: value));
+  }
+
+  Future<void> setHighlightPeers(bool value) {
+    if (value == _data.highlightPeers) return Future<void>.value();
+    return _update(_data.copyWith(highlightPeers: value));
+  }
+
+  /// 标记欢迎引导已展示。
+  Future<void> markWelcomed() {
+    if (_data.welcomed) return Future<void>.value();
+    return _update(_data.copyWith(welcomed: true));
+  }
+
+  /// 保存未完成对局（已完成或 null 会清除该宫格存档）。
+  Future<void> saveGame(GameState? state) {
+    if (state == null) return Future<void>.value();
+    if (state.solved && !_data.games.containsKey(state.size)) {
+      return Future<void>.value();
+    }
+    return _update(_data.withGame(state.size, state));
+  }
+
+  /// 清掉某宫格的对局存档。
+  Future<void> clearGame(GridSize size) {
+    if (!_data.games.containsKey(size)) return Future<void>.value();
+    return _update(_data.withGame(size, null));
+  }
+
+  /// 记录一次通关，返回新数据以及是否刷新纪录 / 解锁新宫格。
+  Future<WinResult> recordWin({
+    required GridSize size,
+    required Difficulty difficulty,
+    required int seconds,
+  }) async {
+    final WinResult result = _data.recordWin(
+      size: size,
+      difficulty: difficulty,
+      seconds: seconds,
+    );
+    await _update(result.data);
+    return WinResult(
+      data: _data,
+      isNewBest: result.isNewBest,
+      newlyUnlocked: result.newlyUnlocked,
+    );
+  }
+
+  /// 清空最佳用时与最近通关记录。
+  Future<void> clearBestTimes() => _update(_data.clearBestTimes());
+
+  /// 重置解锁进度、纪录与对局存档（保留外观 / 语言 / 偏好设置）。
+  Future<void> resetProgress() => _update(_data.resetProgress());
+
+  Future<void> _update(AppData next) async {
+    _data = next;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> _persist() async {
+    final SettingsStore? store = this.store;
+    if (store == null) return;
+    try {
+      await store.write(jsonEncode(_data.toJson()));
+    } catch (_) {
+      // 持久化失败不应影响游戏进行，下次修改会重试。
+    }
+  }
+}
