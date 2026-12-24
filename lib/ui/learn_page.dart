@@ -78,15 +78,6 @@ class LearnPage extends StatelessWidget {
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 720 ? 32 : 18;
             final bool wide = constraints.maxWidth >= 760;
-            // 未完成的对局排在最后，避免打断新开对局的入口顺序。
-            final List<GridSize> sizes = <GridSize>[
-              ...GridSize.all.where(
-                (GridSize size) => controller.data.savedGame(size) == null,
-              ),
-              ...GridSize.all.where(
-                (GridSize size) => controller.data.savedGame(size) != null,
-              ),
-            ];
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
@@ -107,7 +98,8 @@ class LearnPage extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
-                              for (final GridSize size in sizes) ...<Widget>[
+                              for (final GridSize size
+                                  in GridSize.all) ...<Widget>[
                                 Expanded(
                                   child: _GridCard(
                                     size: size,
@@ -119,14 +111,14 @@ class LearnPage extends StatelessWidget {
                                     onLocked: () => _showLocked(context, size),
                                   ),
                                 ),
-                                if (size != sizes.last)
+                                if (size != GridSize.all.last)
                                   const SizedBox(width: 16),
                               ],
                             ],
                           ),
                         )
                       else
-                        for (final GridSize size in sizes) ...<Widget>[
+                        for (final GridSize size in GridSize.all) ...<Widget>[
                           _GridCard(
                             size: size,
                             accent: _accentOf(size),
@@ -135,7 +127,8 @@ class LearnPage extends StatelessWidget {
                             onRestart: () => _restartSaved(context, size),
                             onLocked: () => _showLocked(context, size),
                           ),
-                          if (size != sizes.last) const SizedBox(height: 14),
+                          if (size != GridSize.all.last)
+                            const SizedBox(height: 14),
                         ],
                       const SizedBox(height: 24),
                       const _LearnTips(),

@@ -164,18 +164,6 @@ void main() {
     expect(find.byKey(const Key('grid-continue-4')), findsOneWidget);
     expect(find.byKey(const Key('grid-restart-4')), findsOneWidget);
     expect(find.text(t.restartLabel), findsOneWidget);
-    // 未完成的对局（4×4）排在 6×6、9×9 之后。
-    final double x6 = tester
-        .getTopLeft(find.byKey(const Key('grid-card-6')))
-        .dx;
-    final double x9 = tester
-        .getTopLeft(find.byKey(const Key('grid-card-9')))
-        .dx;
-    final double x4 = tester
-        .getTopLeft(find.byKey(const Key('grid-card-4')))
-        .dx;
-    expect(x6, lessThan(x9));
-    expect(x9, lessThan(x4));
 
     await tester.tap(find.byKey(const Key('grid-restart-4')));
     await tester.pumpAndSettle();
