@@ -435,16 +435,24 @@ html[data-theme="dark"] .site-header.is-scrolled {
   align-items: center;
 }
 
-.lang-picker > svg:first-child {
+.lang-picker .lang-globe {
   position: absolute;
+  top: 50%;
   left: 10px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
 }
 
 .lang-picker .chevron {
   position: absolute;
+  top: 50%;
   right: 8px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
   color: var(--muted);
   pointer-events: none;
 }
@@ -1802,7 +1810,7 @@ html[data-theme="dark"] .badge {
     font-size: 12px;
   }
 
-  .lang-picker > svg:first-child {
+  .lang-picker .lang-globe {
     left: 8px;
     width: 14px;
     height: 14px;
