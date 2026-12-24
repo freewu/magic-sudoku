@@ -9,7 +9,7 @@ import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import 'window_lifecycle_service.dart';
 
-/// 桌面端系统托盘：提供显示窗体、外观、界面语言、版本号与退出入口。
+/// 桌面端系统托盘：提供版本号、显示窗体、外观、界面语言与退出入口。
 ///
 /// 使用 `tray_manager` 新版原生 API（`TrayIcon` / `Menu` / `MenuItem`），
 /// 每个菜单项都带有对应的小图标。设置变化时重建菜单与文案，并复用
@@ -81,10 +81,10 @@ class TrayService {
     final Menu? menu = Menu.create();
     if (menu == null) return;
 
+    _addVersionItem(menu);
     _addShowWindowItem(menu);
     _addAppearanceItem(menu);
     _addLanguageItem(menu);
-    _addVersionItem(menu);
     _addQuitItem(menu);
 
     final Menu? old = _menu;
