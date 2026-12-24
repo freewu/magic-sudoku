@@ -369,12 +369,22 @@ void main() {
     expect(controller.themeMode, ThemeMode.dark);
     expect(AppColors.active.isDark, isTrue);
 
-    // 语言
+    // 语言：下拉选择
+    final Finder languageSelect = find.byKey(
+      const Key('settings-language-select'),
+    );
+    await tester.ensureVisible(languageSelect);
+    await tester.pumpAndSettle();
+    await tester.tap(languageSelect);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-language-en')), findsOneWidget);
     await tester.tap(find.byKey(const Key('settings-language-en')));
     await tester.pumpAndSettle();
     expect(controller.language, AppLanguage.en);
     expect(find.text(t.settingsTitle), findsWidgets);
     expect(t.settingsTitle, 'Settings');
+    await tester.tap(find.byKey(const Key('settings-language-select')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-language-zh-Hans')));
     await tester.pumpAndSettle();
     expect(controller.language, AppLanguage.zhHans);

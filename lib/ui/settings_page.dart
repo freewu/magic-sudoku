@@ -168,22 +168,100 @@ class _LanguageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle labelStyle = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textPrimary,
+    );
     return SettingsCard(
       title: t.settingsLanguage,
       icon: Icons.translate_rounded,
       subtitle: t.settingsLanguageHint,
-      child: SegmentedSelector<AppLanguage>(
-        wrap: true,
-        selected: controller.language,
-        onChanged: controller.setLanguage,
-        options: <SelectorOption<AppLanguage>>[
-          for (final AppLanguage language in AppLanguage.values)
-            SelectorOption<AppLanguage>(
-              value: language,
-              label: language.nativeLabel,
-              key: Key('settings-language-${language.code}'),
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceHigh,
+          borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: AppColors.outline.withValues(alpha: 0.6)),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<AppLanguage>(
+            key: const Key('settings-language-select'),
+            value: controller.language,
+            isExpanded: true,
+            dropdownColor: AppColors.surfaceHigher,
+            borderRadius: BorderRadius.circular(14),
+            icon: Icon(
+              Icons.expand_more_rounded,
+              color: AppColors.textSecondary,
             ),
-        ],
+            selectedItemBuilder: (BuildContext context) {
+              return <Widget>[
+                for (final AppLanguage language in AppLanguage.values)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.language_rounded,
+                          size: 17,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 9),
+                        Flexible(
+                          child: Text(
+                            language.nativeLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: labelStyle,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ];
+            },
+            items: <DropdownMenuItem<AppLanguage>>[
+              for (final AppLanguage language in AppLanguage.values)
+                DropdownMenuItem<AppLanguage>(
+                  key: Key('settings-language-${language.code}'),
+                  value: language,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          language.nativeLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: language == controller.language
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: language == controller.language
+                                ? AppColors.primary
+                                : AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (language == controller.language)
+                        Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+            onChanged: (AppLanguage? language) {
+              if (language != null) {
+                controller.setLanguage(language);
+              }
+            },
+          ),
+        ),
       ),
     );
   }
