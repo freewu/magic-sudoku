@@ -40,9 +40,9 @@
 - **键盘操作**（桌面端）：方向键移动选中格，数字键填数，`Backspace` / `Delete` / `0` 擦除，
   `N` 切换候选模式，`H` 提示，`U` 或 `Ctrl+Z` / `Cmd+Z` 撤销。
 
-## 截图
+## 官网与截图
 
-> 后续可补充 `docs/screenshots/` 下的界面截图。
+> 静态官网位于 `docs/index.html`，支持简体中文 / 繁體中文 / English / 日本語 / Español 与浅色 / 深色主题；界面截图按语言与主题存放在 `docs/assets/screens/`。
 
 ## 支持平台
 
