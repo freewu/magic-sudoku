@@ -4,13 +4,13 @@
 #   列表：直接执行 just（不带参数）
 
 set shell := ["bash", "-uc"]
-# Windows 上用 Git Bash 的 sh，避免 PATH 里的 bash.exe 指向 WSL
-set windows-shell := ["sh", "-uc"]
+# Windows 上直接用 cmd.exe + .bat，避免 sh/bash 混用 MSYS 与 WSL
+set windows-shell := ["cmd.exe", "/c"]
 
 root := justfile_directory()
 
-flutter := "flutter"
-dart := "dart"
+flutter := if os() == "windows" { "flutter.bat" } else { "flutter" }
+dart := if os() == "windows" { "dart.bat" } else { "dart" }
 python := if os() == "windows" { "python" } else { "python3" }
 
 # ---------------------------------------------------------------- 默认
@@ -93,7 +93,7 @@ fmt-check:
 # 全部测试，可按名称过滤：just test 解锁
 [group('质量')]
 test filter="":
-    @{{flutter}} test {{ if filter == "" { "" } else { "--name '" + filter + "'" } }}
+    @{{flutter}} test {{ if filter == "" { "" } else { "--name \"" + filter + "\"" } }}
 
 # 数独规则与生成逻辑测试
 [group('质量')]
@@ -119,7 +119,7 @@ cover:
 # 提交前检查：格式 + 分析 + 测试 + 图标
 [group('质量')]
 check: fmt-check analyze test icons-check
-    @echo "✓ 检查全部通过"
+    @echo "[ok] all checks passed"
 
 # ---------------------------------------------------------------- 构建
 # 构建 Android APK
@@ -163,8 +163,8 @@ icons-check:
 [confirm('确定清理 build/、.dart_tool/、coverage/ 吗？')]
 clean:
     @{{flutter}} clean
-    @rm -rf build .dart_tool coverage
-    @echo "✓ 已清理"
+    @{{python}} -c "import shutil; [shutil.rmtree(p, ignore_errors=True) for p in ('build', '.dart_tool', 'coverage')]"
+    @echo "[ok] cleaned"
 
 # 查看可升级依赖
 [group('工具')]
