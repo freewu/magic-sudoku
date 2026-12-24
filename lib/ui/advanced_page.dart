@@ -333,7 +333,7 @@ class _VariantCard extends StatelessWidget {
                         buttonKey: Key('variant-restart-${variant.code}'),
                         label: t.restartLabel,
                         backgroundColor: AppColors.surfaceHigh,
-                        foregroundColor: AppColors.textPrimary,
+                        foregroundColor: AppColors.violet,
                         onTap: onRestart,
                       ),
                     ),

@@ -404,7 +404,7 @@ class _GridCard extends StatelessWidget {
                           buttonKey: Key('grid-restart-${size.size}'),
                           label: t.restartLabel,
                           backgroundColor: AppColors.surfaceHigh,
-                          foregroundColor: AppColors.textPrimary,
+                          foregroundColor: AppColors.violet,
                           onTap: onRestart,
                         ),
                       ),
