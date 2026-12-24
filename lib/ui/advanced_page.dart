@@ -7,6 +7,7 @@ import '../sudoku/sudoku_logic.dart';
 import '../sudoku/variant_data.dart';
 import '../theme/app_theme.dart';
 import 'game_page.dart';
+import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 import 'widgets/segmented_selector.dart';
 
@@ -61,6 +62,26 @@ class AdvancedPage extends StatelessWidget {
     );
   }
 
+  Future<void> _restartSaved(
+    BuildContext context,
+    SudokuVariant variant,
+  ) async {
+    final GameState? saved = controller.savedVariantGame(variant);
+    if (saved == null) return;
+    final bool ok = await showConfirmDialog(
+      context,
+      title: t.confirmRestartTitle,
+      body: t.confirmRestartBody,
+      cancelLabel: t.cancelLabel,
+      confirmLabel: t.confirmRestartAction,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    await controller.saveGame(resetState(saved));
+    if (!context.mounted) return;
+    _openGame(context, variant);
+  }
+
   Widget _variantColumn(BuildContext context, List<SudokuVariant> variants) {
     return Column(
       children: <Widget>[
@@ -72,6 +93,7 @@ class AdvancedPage extends StatelessWidget {
             icon: _iconOf(variants[i]),
             controller: controller,
             onOpen: () => _openGame(context, variants[i]),
+            onRestart: () => _restartSaved(context, variants[i]),
           ),
         ],
       ],
@@ -142,6 +164,8 @@ class AdvancedPage extends StatelessWidget {
                             controller: controller,
                             onOpen: () =>
                                 _openGame(context, SudokuVariant.all[i]),
+                            onRestart: () =>
+                                _restartSaved(context, SudokuVariant.all[i]),
                           ),
                           if (i < SudokuVariant.all.length - 1)
                             const SizedBox(height: 14),
@@ -225,6 +249,7 @@ class _VariantCard extends StatelessWidget {
     required this.icon,
     required this.controller,
     required this.onOpen,
+    required this.onRestart,
   });
 
   final SudokuVariant variant;
@@ -232,6 +257,7 @@ class _VariantCard extends StatelessWidget {
   final IconData icon;
   final SettingsController controller;
   final VoidCallback onOpen;
+  final VoidCallback onRestart;
 
   @override
   Widget build(BuildContext context) {
@@ -351,24 +377,49 @@ class _VariantCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Container(
-                height: 42,
-                decoration: BoxDecoration(
-                  color: inProgress
-                      ? AppColors.warning.withValues(alpha: 0.16)
-                      : accent.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  inProgress ? t.continueLabel : t.startLabel,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: inProgress ? AppColors.warning : accent,
+              if (inProgress)
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _VariantActionButton(
+                        buttonKey: Key('variant-continue-${variant.code}'),
+                        label: t.continueLabel,
+                        backgroundColor: AppColors.warning.withValues(
+                          alpha: 0.16,
+                        ),
+                        foregroundColor: AppColors.warning,
+                        onTap: onOpen,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _VariantActionButton(
+                        buttonKey: Key('variant-restart-${variant.code}'),
+                        label: t.restartLabel,
+                        backgroundColor: AppColors.surfaceHigh,
+                        foregroundColor: AppColors.textPrimary,
+                        onTap: onRestart,
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Container(
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: accent.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    t.startLabel,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 12),
               Text(
                 t.variantDesc(variant),
@@ -380,6 +431,50 @@ class _VariantCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VariantActionButton extends StatelessWidget {
+  const _VariantActionButton({
+    required this.buttonKey,
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.onTap,
+  });
+
+  final Key buttonKey;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: backgroundColor,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        key: buttonKey,
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: SizedBox(
+          height: 42,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: foregroundColor,
+              ),
+            ),
           ),
         ),
       ),

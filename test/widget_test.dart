@@ -541,6 +541,32 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('高阶页：未完成变体对局可继续或重新开始', (WidgetTester tester) async {
+    final GameState saved = sampleVariantState().copyWith(elapsed: 42);
+    final SettingsController controller = testController(
+      variantGames: <SudokuVariant, GameState>{SudokuVariant.killer: saved},
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-advanced')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('variant-continue-killer')), findsOneWidget);
+    expect(find.byKey(const Key('variant-restart-killer')), findsOneWidget);
+    expect(find.text(t.restartLabel), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('variant-restart-killer')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    expect(find.byType(SudokuBoard), findsOneWidget);
+    final GameState restarted = controller.savedVariantGame(
+      SudokuVariant.killer,
+    )!;
+    expect(restarted.elapsed, 0);
+    expect(restarted.grid, saved.puzzle);
+    await disposeApp(tester);
+  });
+
   testWidgets('高阶页：切换难度并进入变体对局，通关计入变体纪录', (WidgetTester tester) async {
     final GameState saved = sampleVariantState();
     final SettingsController controller = testController(
