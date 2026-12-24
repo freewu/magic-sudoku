@@ -154,6 +154,11 @@ build-ios:
     @{{flutter}} build ios --release --no-codesign -t lib/main_mobile.dart
 
 # ---------------------------------------------------------------- 工具
+# 本地预览 docs 官网并自动打开浏览器，可指定端口：just website 9000
+[group('工具')]
+website *args:
+    @{{python}} tool/serve_docs.py {{args}}
+
 # 重新生成各平台应用图标（Android / iOS / macOS / Windows / Linux）
 [group('工具')]
 icons:

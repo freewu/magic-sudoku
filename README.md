@@ -42,7 +42,7 @@
 
 ## 官网与截图
 
-> 静态官网位于 `docs/index.html`，支持简体中文 / 繁體中文 / English / 日本語 / Español 与浅色 / 深色主题；界面截图按语言与主题存放在 `docs/assets/screens/`。
+> 静态官网位于 `docs/index.html`，支持简体中文 / 繁體中文 / English / 日本語 / Español 与浅色 / 深色主题；界面截图按语言与主题存放在 `docs/assets/screens/`。本地预览运行 `just website`（自动打开浏览器，可指定端口：`just website 9000`）。
 
 ## 支持平台
 
