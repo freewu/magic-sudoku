@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
-import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
 import '../sudoku/variant_data.dart';
 import '../theme/app_theme.dart';
 import 'game_page.dart';
 import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
-import 'widgets/segmented_selector.dart';
 
 /// 高阶页：十三种 9×9 变体数独入口。
 class AdvancedPage extends StatelessWidget {
@@ -121,8 +119,6 @@ class AdvancedPage extends StatelessWidget {
                         title: t.advancedTitle,
                         subtitle: t.advancedSubtitle,
                       ),
-                      const SizedBox(height: 18),
-                      _DifficultyCard(controller: controller),
                       const SizedBox(height: 22),
                       if (wide)
                         Row(
@@ -178,66 +174,6 @@ class AdvancedPage extends StatelessWidget {
           },
         );
       },
-    );
-  }
-}
-
-class _DifficultyCard extends StatelessWidget {
-  const _DifficultyCard({required this.controller});
-
-  final SettingsController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.outline.withValues(alpha: 0.6)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(Icons.tune_rounded, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Text(
-                t.defaultDifficulty,
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            t.advancedDifficultyHint,
-            style: TextStyle(
-              fontSize: 12.5,
-              height: 1.4,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SegmentedSelector<Difficulty>(
-            selected: controller.defaultDifficulty,
-            onChanged: controller.setDefaultDifficulty,
-            options: <SelectorOption<Difficulty>>[
-              for (final Difficulty difficulty in Difficulty.all)
-                SelectorOption<Difficulty>(
-                  value: difficulty,
-                  label: t.difficultyLabel(difficulty),
-                  key: Key('advanced-difficulty-${difficulty.code}'),
-                ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

@@ -567,14 +567,27 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('高阶页：切换难度并进入变体对局，通关计入变体纪录', (WidgetTester tester) async {
+  testWidgets('高阶页：设置默认难度并进入变体对局，通关计入变体纪录', (WidgetTester tester) async {
     final GameState saved = sampleVariantState();
     final SettingsController controller = testController(
       variantGames: <SudokuVariant, GameState>{SudokuVariant.killer: saved},
     );
     await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('nav-settings')));
+    await tester.pumpAndSettle();
+    final Finder settingsDifficulty = find.byKey(
+      const Key('settings-difficulty-hard'),
+    );
+    await tester.ensureVisible(settingsDifficulty);
+    await tester.pumpAndSettle();
+    await tester.tap(settingsDifficulty);
+    await tester.pumpAndSettle();
+    expect(controller.defaultDifficulty, Difficulty.hard);
+
     await tester.tap(find.byKey(const Key('nav-advanced')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('advanced-difficulty-hard')), findsNothing);
+    expect(find.text(t.defaultDifficulty), findsNothing);
     expect(find.text(t.variantName(SudokuVariant.killer)), findsOneWidget);
     expect(find.text(t.variantDesc(SudokuVariant.killer)), findsOneWidget);
     expect(find.text(t.inProgress), findsOneWidget);
@@ -582,10 +595,6 @@ void main() {
       tester.getTopLeft(find.byKey(const Key('variant-desc-killer'))).dy,
       greaterThan(tester.getTopLeft(find.text(t.continueLabel)).dy),
     );
-
-    await tester.tap(find.byKey(const Key('advanced-difficulty-hard')));
-    await tester.pumpAndSettle();
-    expect(controller.defaultDifficulty, Difficulty.hard);
 
     await tester.tap(find.byKey(const Key('variant-card-killer')));
     await tester.pumpAndSettle();
@@ -622,6 +631,14 @@ void main() {
             Difficulty.medium: 100,
           },
           GridSize.six: <Difficulty, int>{Difficulty.easy: 180},
+        },
+        variantWins: <SudokuVariant, int>{
+          SudokuVariant.killer: 2,
+          SudokuVariant.sandwich: 1,
+        },
+        variantBestTimes: <SudokuVariant, Map<Difficulty, int>>{
+          SudokuVariant.killer: <Difficulty, int>{Difficulty.hard: 123},
+          SudokuVariant.sandwich: <Difficulty, int>{Difficulty.medium: 300},
         },
         recent: <RecentRecord>[
           RecentRecord(
@@ -662,7 +679,40 @@ void main() {
     );
     expect(find.text(formatTime(100)), findsWidgets);
     expect(find.text(formatTime(180)), findsWidgets);
-    expect(find.text(t.variantName(SudokuVariant.sandwich)), findsOneWidget);
+    expect(find.text(t.variantBestTimesTitle), findsOneWidget);
+    for (final SudokuVariant variant in SudokuVariant.all) {
+      expect(
+        find.byKey(Key('variant-best-${variant.code}-easy')),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('variant-best-killer-hard')),
+        matching: find.text(formatTime(123)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('variant-best-sandwich-medium')),
+        matching: find.text(formatTime(300)),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key('variant-stat-wins-killer')))
+          .data,
+      t.winsCount(2),
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key('variant-stat-wins-sandwich')))
+          .data,
+      t.winsCount(1),
+    );
+    expect(find.text(t.variantName(SudokuVariant.sandwich)), findsNWidgets(2));
     await disposeApp(tester);
   });
 
@@ -783,6 +833,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.rankingTitle), findsWidgets);
     expect(find.byKey(const Key('best-4-easy')), findsOneWidget);
+    expect(find.text(t.variantBestTimesTitle), findsOneWidget);
+    expect(find.byKey(const Key('variant-best-killer-easy')), findsOneWidget);
     await disposeApp(tester);
   });
 }

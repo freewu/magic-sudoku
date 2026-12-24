@@ -105,7 +105,6 @@ abstract class AppStrings {
   // ---- 高阶页 ----
   String get advancedTitle;
   String get advancedSubtitle;
-  String get advancedDifficultyHint;
   String variantName(SudokuVariant variant);
   String variantDesc(SudokuVariant variant);
 
@@ -113,6 +112,7 @@ abstract class AppStrings {
   String get rankingTitle;
   String get rankingSubtitle;
   String get bestTimesTitle;
+  String get variantBestTimesTitle;
   String get progressTitle;
   String get recentTitle;
   String get noRecords;
@@ -341,8 +341,6 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get advancedSubtitle => '十三种 9×9 变体玩法，完成题目同样记录最佳用时';
   @override
-  String get advancedDifficultyHint => '选择难度后点击玩法开始；变体固定使用 9×9 棋盘';
-  @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => '杀手数独',
     SudokuVariant.product => '乘积数独',
@@ -382,6 +380,8 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get bestTimesTitle => '最佳用时';
   @override
+  String get variantBestTimesTitle => '高阶最佳用时';
+  @override
   String get progressTitle => '解锁进度';
   @override
   String get recentTitle => '最近通关';
@@ -415,7 +415,7 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get defaultDifficulty => '默认难度';
   @override
-  String get defaultDifficultyHint => '从入门页开始新对局时使用的难度，对局中可随时切换';
+  String get defaultDifficultyHint => '从入门页或高阶页开始新对局时使用的难度，对局中可随时切换';
   @override
   String get highlightSame => '高亮相同数字';
   @override
@@ -658,8 +658,6 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get advancedSubtitle => '十三種 9×9 變體玩法，完成題目同樣記錄最佳用時';
   @override
-  String get advancedDifficultyHint => '選擇難度後點擊玩法開始；變體固定使用 9×9 棋盤';
-  @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => '殺手數獨',
     SudokuVariant.product => '乘積數獨',
@@ -699,6 +697,8 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get bestTimesTitle => '最佳用時';
   @override
+  String get variantBestTimesTitle => '高階最佳用時';
+  @override
   String get progressTitle => '解鎖進度';
   @override
   String get recentTitle => '最近通關';
@@ -732,7 +732,7 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get defaultDifficulty => '預設難度';
   @override
-  String get defaultDifficultyHint => '從入門頁開始新對局時使用的難度，對局中可隨時切換';
+  String get defaultDifficultyHint => '從入門頁或高階頁開始新對局時使用的難度，對局中可隨時切換';
   @override
   String get highlightSame => '高亮相同數字';
   @override
@@ -990,9 +990,6 @@ class _EnStrings extends AppStrings {
   String get advancedSubtitle =>
       'Thirteen 9×9 variant modes with separate best times and saves';
   @override
-  String get advancedDifficultyHint =>
-      'Pick a difficulty, then choose a variant; variants always use a 9×9 grid';
-  @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => 'Killer Sudoku',
     SudokuVariant.product => 'Product Sudoku',
@@ -1042,6 +1039,8 @@ class _EnStrings extends AppStrings {
   @override
   String get bestTimesTitle => 'Best times';
   @override
+  String get variantBestTimesTitle => 'Advanced best times';
+  @override
   String get progressTitle => 'Unlock progress';
   @override
   String get recentTitle => 'Recent wins';
@@ -1077,7 +1076,7 @@ class _EnStrings extends AppStrings {
   String get defaultDifficulty => 'Default difficulty';
   @override
   String get defaultDifficultyHint =>
-      'Used when starting a new game from Learn; you can change it in game';
+      'Used when starting a new game from Learn or Advanced; you can change it in game';
   @override
   String get highlightSame => 'Highlight matching digits';
   @override
@@ -1326,8 +1325,6 @@ class _JaStrings extends AppStrings {
   @override
   String get advancedSubtitle => '13 種類の 9×9 バリエーション。ベストタイムや続きからも個別に保存されます';
   @override
-  String get advancedDifficultyHint => '難易度を選んでからバリエーションを開始。盤面は常に 9×9 です';
-  @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => 'キラー数独',
     SudokuVariant.product => '積算数独',
@@ -1367,6 +1364,8 @@ class _JaStrings extends AppStrings {
   @override
   String get bestTimesTitle => 'ベストタイム';
   @override
+  String get variantBestTimesTitle => '上級ベストタイム';
+  @override
   String get progressTitle => '解放状況';
   @override
   String get recentTitle => '最近のクリア';
@@ -1400,7 +1399,7 @@ class _JaStrings extends AppStrings {
   @override
   String get defaultDifficulty => 'デフォルト難易度';
   @override
-  String get defaultDifficultyHint => '入門から新しいゲームを始めるときの難易度。対局中も変更可能';
+  String get defaultDifficultyHint => '入門または上級から新しいゲームを始めるときの難易度。対局中も変更可能';
   @override
   String get highlightSame => '同じ数字をハイライト';
   @override
@@ -1659,9 +1658,6 @@ class _EsStrings extends AppStrings {
   String get advancedSubtitle =>
       'Trece variantes 9×9 con mejores tiempos y partidas guardadas propias';
   @override
-  String get advancedDifficultyHint =>
-      'Elige la dificultad y después una variante; todas usan tablero 9×9';
-  @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => 'Sudoku Killer',
     SudokuVariant.product => 'Sudoku Producto',
@@ -1710,6 +1706,8 @@ class _EsStrings extends AppStrings {
   @override
   String get bestTimesTitle => 'Mejores tiempos';
   @override
+  String get variantBestTimesTitle => 'Mejores tiempos avanzados';
+  @override
   String get progressTitle => 'Progreso de desbloqueo';
   @override
   String get recentTitle => 'Victorias recientes';
@@ -1746,7 +1744,7 @@ class _EsStrings extends AppStrings {
   String get defaultDifficulty => 'Dificultad predeterminada';
   @override
   String get defaultDifficultyHint =>
-      'Se usa al iniciar una partida desde Aprender; se puede cambiar en juego';
+      'Se usa al iniciar una partida desde Aprender o Avanzado; se puede cambiar en juego';
   @override
   String get highlightSame => 'Resaltar números iguales';
   @override

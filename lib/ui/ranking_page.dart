@@ -5,6 +5,7 @@ import '../state/app_data.dart';
 import '../state/settings_controller.dart';
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
+import '../sudoku/variant_data.dart';
 import '../theme/app_theme.dart';
 import 'widgets/page_header.dart';
 import 'widgets/settings_card.dart';
@@ -83,6 +84,8 @@ class RankingPage extends StatelessWidget {
                         const SizedBox(height: 16),
                         progressCard,
                       ],
+                      const SizedBox(height: 16),
+                      _VariantStatsCard(data: data),
                       const SizedBox(height: 16),
                       _RecentCard(recent: data.recent),
                       const SizedBox(height: 16),
@@ -190,15 +193,21 @@ class _BestTimesCard extends StatelessWidget {
 }
 
 class _BestCell extends StatelessWidget {
-  const _BestCell({super.key, required this.seconds, required this.locked});
+  const _BestCell({
+    super.key,
+    required this.seconds,
+    required this.locked,
+    this.compact = false,
+  });
 
   final int? seconds;
   final bool locked;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      padding: EdgeInsets.symmetric(vertical: 8, horizontal: compact ? 2 : 4),
       decoration: BoxDecoration(
         color: AppColors.surfaceHigh,
         borderRadius: BorderRadius.circular(9),
@@ -212,14 +221,128 @@ class _BestCell extends StatelessWidget {
             )
           : Text(
               formatBest(seconds),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: compact ? 11.5 : 12.5,
                 fontWeight: seconds == null ? FontWeight.w400 : FontWeight.w700,
                 color: seconds == null
                     ? AppColors.textSecondary
                     : AppColors.textPrimary,
               ),
             ),
+    );
+  }
+}
+
+class _VariantStatsCard extends StatelessWidget {
+  const _VariantStatsCard({required this.data});
+
+  final AppData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsCard(
+      title: t.variantBestTimesTitle,
+      icon: Icons.auto_awesome_rounded,
+      child: Column(
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Expanded(flex: 4, child: SizedBox()),
+              for (final Difficulty difficulty in Difficulty.all)
+                Expanded(
+                  flex: 2,
+                  child: Center(
+                    child: Text(
+                      t.difficultyLabel(difficulty),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (int i = 0; i < SudokuVariant.all.length; i++) ...<Widget>[
+            if (i > 0)
+              Divider(
+                height: 10,
+                color: AppColors.outline.withValues(alpha: 0.4),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 4,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            t.variantName(SudokuVariant.all[i]),
+                            key: Key(
+                              'variant-stat-name-${SudokuVariant.all[i].code}',
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1.25,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            t.winsCount(
+                              data.variantWinsOf(SudokuVariant.all[i]),
+                            ),
+                            key: Key(
+                              'variant-stat-wins-${SudokuVariant.all[i].code}',
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  for (final Difficulty difficulty in Difficulty.all)
+                    Expanded(
+                      flex: 2,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: _BestCell(
+                          key: Key(
+                            'variant-best-${SudokuVariant.all[i].code}-${difficulty.code}',
+                          ),
+                          seconds: data.variantBestTime(
+                            SudokuVariant.all[i],
+                            difficulty,
+                          ),
+                          locked: false,
+                          compact: true,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
