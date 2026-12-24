@@ -49,6 +49,8 @@ class TrayService {
       if (_appIcon != null) tray.icon = _appIcon;
       tray.setTooltip(t.appTitle);
       _applyMenu();
+      // 原生事件监听只会在首个监听器注册时启用，右键弹出菜单依赖该监听链路。
+      tray.addListener((TrayIconEvent _) {});
       tray.setContextMenuTrigger(ContextMenuTrigger.rightClicked);
       tray.setVisible(true);
     } catch (error) {
