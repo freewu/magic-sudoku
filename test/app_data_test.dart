@@ -87,6 +87,38 @@ void main() {
       expect(nine.data.totalWins, kUnlockWins * 2 + 1);
     });
 
+    test('allGridsUnlocked 解除全部宫格限制并支持读写与重置保留', () {
+      final AppData data = AppData.initial().copyWith(allGridsUnlocked: true);
+      expect(data.isUnlocked(GridSize.four), isTrue);
+      expect(data.isUnlocked(GridSize.six), isTrue);
+      expect(data.isUnlocked(GridSize.nine), isTrue);
+      expect(data.remainingToNext(GridSize.four), 0);
+      expect(data.remainingToNext(GridSize.six), 0);
+      expect(data.savedGame(GridSize.six), isNull);
+      final GameState state6 = createState(
+        generatePuzzle(Difficulty.easy, size: GridSize.six, seed: 3),
+      );
+      expect(
+        data.withGame(GridSize.six, state6).savedGame(GridSize.six),
+        isNotNull,
+      );
+
+      final AppData restored = AppData.fromJson(
+        data.toJson(),
+        fallbackLanguage: AppLanguage.en,
+      );
+      expect(restored.allGridsUnlocked, isTrue);
+      expect(restored.isUnlocked(GridSize.nine), isTrue);
+      expect(restored.resetProgress().allGridsUnlocked, isTrue);
+      expect(
+        AppData.fromJson(
+          const <String, Object?>{},
+          fallbackLanguage: AppLanguage.en,
+        ).allGridsUnlocked,
+        isFalse,
+      );
+    });
+
     test('recordWin 更新最佳用时、最近记录并清除存档', () {
       final GameState saved = sampleState();
       AppData data = AppData.initial().withGame(GridSize.four, saved);

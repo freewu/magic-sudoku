@@ -320,15 +320,6 @@ class _VariantCard extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Text(
-                t.variantDesc(variant),
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: AppColors.textSecondary,
-                ),
-              ),
               const SizedBox(height: 14),
               Row(
                 children: <Widget>[
@@ -376,6 +367,16 @@ class _VariantCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                     color: inProgress ? AppColors.warning : accent,
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                t.variantDesc(variant),
+                key: Key('variant-desc-${variant.code}'),
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: AppColors.textSecondary,
                 ),
               ),
             ],

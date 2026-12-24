@@ -155,6 +155,11 @@ abstract class AppStrings {
   String get aboutRepo;
   String get aboutRepoAction;
   String get aboutLinkCopied;
+  String get unlockCodeTitle;
+  String get unlockCodeHint;
+  String get unlockCodeAction;
+  String get unlockCodeInvalid;
+  String get unlockCodeSuccess;
   String get settingsFootnote;
   String get trayVersion;
   String get trayShowWindow;
@@ -465,6 +470,16 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get aboutLinkCopied => '仓库地址已复制';
   @override
+  String get unlockCodeTitle => '输入口令';
+  @override
+  String get unlockCodeHint => '输入口令';
+  @override
+  String get unlockCodeAction => '确定';
+  @override
+  String get unlockCodeInvalid => '口令不正确';
+  @override
+  String get unlockCodeSuccess => '已解除全部限制';
+  @override
   String get settingsFootnote => '所有数据只保存在本机';
 }
 
@@ -771,6 +786,16 @@ class _ZhHantStrings extends AppStrings {
   String get aboutRepoAction => '複製倉庫網址';
   @override
   String get aboutLinkCopied => '倉庫網址已複製';
+  @override
+  String get unlockCodeTitle => '輸入口令';
+  @override
+  String get unlockCodeHint => '輸入口令';
+  @override
+  String get unlockCodeAction => '確定';
+  @override
+  String get unlockCodeInvalid => '口令不正確';
+  @override
+  String get unlockCodeSuccess => '已解除全部限制';
   @override
   String get settingsFootnote => '所有資料只儲存在本機';
 }
@@ -1113,6 +1138,16 @@ class _EnStrings extends AppStrings {
   @override
   String get aboutLinkCopied => 'Repository URL copied';
   @override
+  String get unlockCodeTitle => 'Enter code';
+  @override
+  String get unlockCodeHint => 'Enter code';
+  @override
+  String get unlockCodeAction => 'Confirm';
+  @override
+  String get unlockCodeInvalid => 'Incorrect code';
+  @override
+  String get unlockCodeSuccess => 'All restrictions removed';
+  @override
   String get settingsFootnote => 'All data stays on this device';
 }
 
@@ -1419,6 +1454,16 @@ class _JaStrings extends AppStrings {
   String get aboutRepoAction => 'リポジトリ URL をコピー';
   @override
   String get aboutLinkCopied => 'リポジトリ URL をコピーしました';
+  @override
+  String get unlockCodeTitle => 'コードを入力';
+  @override
+  String get unlockCodeHint => 'コードを入力';
+  @override
+  String get unlockCodeAction => '確認';
+  @override
+  String get unlockCodeInvalid => 'コードが正しくありません';
+  @override
+  String get unlockCodeSuccess => 'すべての制限を解除しました';
   @override
   String get settingsFootnote => 'すべてのデータはこの端末にのみ保存されます';
 }
@@ -1761,6 +1806,16 @@ class _EsStrings extends AppStrings {
   String get aboutRepoAction => 'Copiar URL del repositorio';
   @override
   String get aboutLinkCopied => 'URL del repositorio copiada';
+  @override
+  String get unlockCodeTitle => 'Ingresar código';
+  @override
+  String get unlockCodeHint => 'Ingresa el código';
+  @override
+  String get unlockCodeAction => 'Confirmar';
+  @override
+  String get unlockCodeInvalid => 'Código incorrecto';
+  @override
+  String get unlockCodeSuccess => 'Todas las restricciones fueron eliminadas';
   @override
   String get settingsFootnote =>
       'Todos los datos se guardan solo en este dispositivo';

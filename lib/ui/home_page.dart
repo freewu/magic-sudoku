@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/app_info.dart';
 import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import '../theme/app_theme.dart';
@@ -8,6 +9,8 @@ import 'learn_page.dart';
 import 'ranking_page.dart';
 import 'settings_page.dart';
 import 'widgets/ambient_background.dart';
+import 'widgets/triple_tap.dart';
+import 'widgets/unlock_code_dialog.dart';
 import 'widgets/welcome_dialog.dart';
 
 /// 应用主页：宽屏用左侧导航栏，窄屏用底部导航栏，四个页面用 IndexedStack 保活。
@@ -82,6 +85,7 @@ class _HomePageState extends State<HomePage> {
                             entries: entries,
                             selected: _index,
                             onSelect: _select,
+                            controller: controller,
                           ),
                           Expanded(child: content),
                         ],
@@ -124,61 +128,28 @@ class _SideNav extends StatelessWidget {
     required this.entries,
     required this.selected,
     required this.onSelect,
+    required this.controller,
   });
 
   final List<_NavEntry> entries;
   final int selected;
   final ValueChanged<int> onSelect;
+  final SettingsController controller;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 232,
+      width: 184,
       decoration: BoxDecoration(
         color: AppColors.surface.withValues(alpha: 0.82),
         border: Border(
           right: BorderSide(color: AppColors.outline.withValues(alpha: 0.55)),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+      padding: const EdgeInsets.fromLTRB(14, 24, 14, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Row(
-              children: <Widget>[
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: <Color>[AppColors.primary, AppColors.secondary],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.grid_view_rounded,
-                    size: 22,
-                    color: AppColors.onPrimary,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    t.appTitle,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
           for (int i = 0; i < entries.length; i++) ...<Widget>[
             _SideNavItem(
               entry: entries[i],
@@ -188,14 +159,19 @@ class _SideNav extends StatelessWidget {
             if (i < entries.length - 1) const SizedBox(height: 6),
           ],
           const Spacer(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              '4×4 · 6×6 · 9×9',
-              style: TextStyle(
-                fontSize: 11.5,
-                letterSpacing: 0.4,
-                color: AppColors.textSecondary,
+          TripleTapDetector(
+            key: const Key('sidebar-version-trigger'),
+            onTripleTap: () => showUnlockCodeDialog(context, controller),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Text(
+                'v$kAppVersion',
+                key: const Key('sidebar-version'),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  letterSpacing: 0.4,
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
           ),

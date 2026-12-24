@@ -7,6 +7,7 @@ import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
 import '../theme/app_theme.dart';
 import 'game_page.dart';
+import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 
 /// 入门页：4×4 / 6×6 / 9×9 宫格入口与解锁进度。
@@ -31,6 +32,23 @@ class LearnPage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _restartSaved(BuildContext context, GridSize size) async {
+    final GameState? saved = controller.data.savedGame(size);
+    if (saved == null) return;
+    final bool ok = await showConfirmDialog(
+      context,
+      title: t.confirmRestartTitle,
+      body: t.confirmRestartBody,
+      cancelLabel: t.cancelLabel,
+      confirmLabel: t.confirmRestartAction,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    await controller.saveGame(resetState(saved));
+    if (!context.mounted) return;
+    _openGame(context, size);
   }
 
   void _showLocked(BuildContext context, GridSize size) {
@@ -88,6 +106,8 @@ class LearnPage extends StatelessWidget {
                                     accent: _accentOf(size),
                                     controller: controller,
                                     onOpen: () => _openGame(context, size),
+                                    onRestart: () =>
+                                        _restartSaved(context, size),
                                     onLocked: () => _showLocked(context, size),
                                   ),
                                 ),
@@ -104,6 +124,7 @@ class LearnPage extends StatelessWidget {
                             accent: _accentOf(size),
                             controller: controller,
                             onOpen: () => _openGame(context, size),
+                            onRestart: () => _restartSaved(context, size),
                             onLocked: () => _showLocked(context, size),
                           ),
                           if (size != GridSize.all.last)
@@ -163,6 +184,7 @@ class _GridCard extends StatelessWidget {
     required this.accent,
     required this.controller,
     required this.onOpen,
+    required this.onRestart,
     required this.onLocked,
   });
 
@@ -170,6 +192,7 @@ class _GridCard extends StatelessWidget {
   final Color accent;
   final SettingsController controller;
   final VoidCallback onOpen;
+  final VoidCallback onRestart;
   final VoidCallback onLocked;
 
   @override
@@ -361,24 +384,49 @@ class _GridCard extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 16),
-                Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: saved != null
-                        ? AppColors.warning.withValues(alpha: 0.16)
-                        : cardAccent.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    saved != null ? t.continueLabel : t.startLabel,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: saved != null ? AppColors.warning : cardAccent,
+                if (saved != null)
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _GridActionButton(
+                          buttonKey: Key('grid-continue-${size.size}'),
+                          label: t.continueLabel,
+                          backgroundColor: AppColors.warning.withValues(
+                            alpha: 0.16,
+                          ),
+                          foregroundColor: AppColors.warning,
+                          onTap: onOpen,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _GridActionButton(
+                          buttonKey: Key('grid-restart-${size.size}'),
+                          label: t.restartLabel,
+                          backgroundColor: AppColors.surfaceHigh,
+                          foregroundColor: AppColors.textPrimary,
+                          onTap: onRestart,
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  Container(
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: cardAccent.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      t.startLabel,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: cardAccent,
+                      ),
                     ),
                   ),
-                ),
               ] else ...<Widget>[
                 const SizedBox(height: 16),
                 Container(
@@ -410,6 +458,50 @@ class _GridCard extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GridActionButton extends StatelessWidget {
+  const _GridActionButton({
+    required this.buttonKey,
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.onTap,
+  });
+
+  final Key buttonKey;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: backgroundColor,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        key: buttonKey,
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: SizedBox(
+          height: 42,
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: foregroundColor,
+              ),
+            ),
           ),
         ),
       ),

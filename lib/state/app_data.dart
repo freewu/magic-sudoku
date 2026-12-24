@@ -108,6 +108,7 @@ class AppData {
     required this.highlightSame,
     required this.highlightPeers,
     required this.welcomed,
+    required this.allGridsUnlocked,
     required this.wins,
     required this.bestTimes,
     required this.recent,
@@ -126,6 +127,7 @@ class AppData {
       highlightSame: true,
       highlightPeers: true,
       welcomed: false,
+      allGridsUnlocked: false,
       wins: <GridSize, int>{for (final GridSize size in GridSize.all) size: 0},
       bestTimes: const <GridSize, Map<Difficulty, int>>{},
       recent: const <RecentRecord>[],
@@ -144,6 +146,9 @@ class AppData {
 
   /// 是否已经看过首次进入的欢迎引导。
   final bool welcomed;
+
+  /// 是否已解除宫格解锁限制。
+  final bool allGridsUnlocked;
 
   /// 各宫格累计通关局数（用于解锁）。
   final Map<GridSize, int> wins;
@@ -183,6 +188,7 @@ class AppData {
 
   /// 是否已解锁：4×4 默认解锁；其余需在上一档完成 [kUnlockWins] 局。
   bool isUnlocked(GridSize size) {
+    if (allGridsUnlocked) return true;
     final GridSize? previous = size.previous;
     if (previous == null) return true;
     return winsOf(previous) >= kUnlockWins;
@@ -190,6 +196,7 @@ class AppData {
 
   /// 解锁下一档还差几局（已解锁或没有下一档时为 0）。
   int remainingToNext(GridSize size) {
+    if (allGridsUnlocked) return 0;
     final GridSize? next = size.next;
     if (next == null) return 0;
     final int need = kUnlockWins - winsOf(size);
@@ -234,6 +241,7 @@ class AppData {
     bool? highlightSame,
     bool? highlightPeers,
     bool? welcomed,
+    bool? allGridsUnlocked,
     Map<GridSize, int>? wins,
     Map<GridSize, Map<Difficulty, int>>? bestTimes,
     List<RecentRecord>? recent,
@@ -249,6 +257,7 @@ class AppData {
       highlightSame: highlightSame ?? this.highlightSame,
       highlightPeers: highlightPeers ?? this.highlightPeers,
       welcomed: welcomed ?? this.welcomed,
+      allGridsUnlocked: allGridsUnlocked ?? this.allGridsUnlocked,
       wins: wins ?? this.wins,
       bestTimes: bestTimes ?? this.bestTimes,
       recent: recent ?? this.recent,
@@ -434,6 +443,7 @@ class AppData {
       highlightSame: highlightSame,
       highlightPeers: highlightPeers,
       welcomed: true,
+      allGridsUnlocked: allGridsUnlocked,
     );
   }
 
@@ -451,6 +461,7 @@ class AppData {
     'highlightSame': highlightSame,
     'highlightPeers': highlightPeers,
     'welcomed': welcomed,
+    'allGridsUnlocked': allGridsUnlocked,
     'wins': <String, Object?>{
       for (final MapEntry<GridSize, int> entry in wins.entries)
         entry.key.code: entry.value,
@@ -608,6 +619,7 @@ class AppData {
           ? raw['highlightPeers'] as bool
           : true,
       welcomed: raw['welcomed'] == true,
+      allGridsUnlocked: raw['allGridsUnlocked'] == true,
       wins: Map<GridSize, int>.unmodifiable(wins),
       bestTimes: Map<GridSize, Map<Difficulty, int>>.unmodifiable(
         bestTimes.map(

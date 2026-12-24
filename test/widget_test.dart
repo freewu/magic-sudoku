@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:magic_sudoku/app.dart';
+import 'package:magic_sudoku/core/app_info.dart';
 import 'package:magic_sudoku/l10n/app_i18n.dart';
 import 'package:magic_sudoku/state/app_data.dart';
 import 'package:magic_sudoku/state/settings_controller.dart';
@@ -151,6 +152,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.gameTitle(4)), findsOneWidget);
     expect(find.byType(SudokuBoard), findsOneWidget);
+    await disposeApp(tester);
+  });
+
+  testWidgets('入门页：未完成对局可继续或重新开始', (WidgetTester tester) async {
+    final GameState played = fillCell(sampleState(), 0, 1, 2);
+    final SettingsController controller = testController(
+      games: <GridSize, GameState>{GridSize.four: played},
+    );
+    await pumpApp(tester, controller);
+    expect(find.byKey(const Key('grid-continue-4')), findsOneWidget);
+    expect(find.byKey(const Key('grid-restart-4')), findsOneWidget);
+    expect(find.text(t.restartLabel), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('grid-restart-4')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.gameTitle(4)), findsOneWidget);
+    expect(controller.savedGame(GridSize.four)!.grid, samplePuzzle4);
+    await disposeApp(tester);
+  });
+
+  testWidgets('侧边栏显示版本号并可三击打开口令框', (WidgetTester tester) async {
+    final SettingsController controller = testController();
+    await pumpApp(tester, controller);
+    expect(find.text(t.appTitle), findsNothing);
+    expect(find.text('4×4 · 6×6 · 9×9'), findsNothing);
+    expect(textOf(tester, const Key('sidebar-version')), 'v$kAppVersion');
+    final Finder trigger = find.byKey(const Key('sidebar-version-trigger'));
+    await tester.tap(trigger);
+    await tester.tap(trigger);
+    await tester.tap(trigger);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('unlock-code-dialog')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('unlock-code-input')), 'nope');
+    await tester.tap(find.byKey(const Key('unlock-code-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.unlockCodeInvalid), findsOneWidget);
+    expect(controller.allGridsUnlocked, isFalse);
+
+    await tester.tap(find.byKey(const Key('unlock-code-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('unlock-code-dialog')), findsNothing);
     await disposeApp(tester);
   });
 
@@ -506,6 +552,10 @@ void main() {
     expect(find.text(t.variantName(SudokuVariant.killer)), findsOneWidget);
     expect(find.text(t.variantDesc(SudokuVariant.killer)), findsOneWidget);
     expect(find.text(t.inProgress), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.byKey(const Key('variant-desc-killer'))).dy,
+      greaterThan(tester.getTopLeft(find.text(t.continueLabel)).dy),
+    );
 
     await tester.tap(find.byKey(const Key('advanced-difficulty-hard')));
     await tester.pumpAndSettle();

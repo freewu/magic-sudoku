@@ -57,6 +57,7 @@ class SettingsController extends ChangeNotifier {
   bool get highlightSame => _data.highlightSame;
   bool get highlightPeers => _data.highlightPeers;
   bool get welcomed => _data.welcomed;
+  bool get allGridsUnlocked => _data.allGridsUnlocked;
 
   int winsOf(GridSize size) => _data.winsOf(size);
   bool isUnlocked(GridSize size) => _data.isUnlocked(size);
@@ -100,6 +101,12 @@ class SettingsController extends ChangeNotifier {
   Future<void> markWelcomed() {
     if (_data.welcomed) return Future<void>.value();
     return _update(_data.copyWith(welcomed: true));
+  }
+
+  /// 解除全部宫格解锁限制。
+  Future<void> unlockAllGrids() {
+    if (_data.allGridsUnlocked) return Future<void>.value();
+    return _update(_data.copyWith(allGridsUnlocked: true));
   }
 
   /// 保存未完成对局（已完成或 null 会清除该宫格存档）。

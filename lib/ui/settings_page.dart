@@ -10,6 +10,8 @@ import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 import 'widgets/segmented_selector.dart';
 import 'widgets/settings_card.dart';
+import 'widgets/triple_tap.dart';
+import 'widgets/unlock_code_dialog.dart';
 
 /// 设置页：主题、语言、默认难度、高亮开关、数据管理与关于。
 class SettingsPage extends StatelessWidget {
@@ -91,7 +93,11 @@ class SettingsPage extends StatelessWidget {
                         onResetProgress: () => _resetProgress(context),
                       ),
                       const SizedBox(height: 16),
-                      _AboutCard(onCopyRepo: () => _copyRepoUrl(context)),
+                      _AboutCard(
+                        onCopyRepo: () => _copyRepoUrl(context),
+                        onVersionTripleTap: () =>
+                            showUnlockCodeDialog(context, controller),
+                      ),
                       const SizedBox(height: 18),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -498,9 +504,13 @@ class _DataActionRow extends StatelessWidget {
 }
 
 class _AboutCard extends StatelessWidget {
-  const _AboutCard({required this.onCopyRepo});
+  const _AboutCard({
+    required this.onCopyRepo,
+    required this.onVersionTripleTap,
+  });
 
   final VoidCallback onCopyRepo;
+  final VoidCallback onVersionTripleTap;
 
   @override
   Widget build(BuildContext context) {
@@ -521,12 +531,17 @@ class _AboutCard extends StatelessWidget {
           const SizedBox(height: 16),
           _InfoRow(
             label: t.aboutVersion,
-            value: Text(
-              'v$kAppVersion',
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
+            value: TripleTapDetector(
+              key: const Key('settings-version-trigger'),
+              onTripleTap: onVersionTripleTap,
+              child: Text(
+                'v$kAppVersion',
+                key: const Key('settings-version'),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ),
