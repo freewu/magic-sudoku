@@ -57,12 +57,12 @@ macos:
 # 在 Android 设备 / 模拟器调试
 [group('开发')]
 android *args:
-    @{{flutter}} run -d android {{args}}
+    @{{flutter}} run -d android -t lib/main_mobile.dart {{args}}
 
 # 在 iOS 设备 / 模拟器调试
 [group('开发')]
 ios *args:
-    @{{flutter}} run -d ios {{args}}
+    @{{flutter}} run -d ios -t lib/main_mobile.dart {{args}}
 
 # 列出可用设备
 [group('开发')]
@@ -125,7 +125,13 @@ check: fmt-check analyze test icons-check
 # 构建 Android APK
 [group('构建')]
 build-apk:
-    @{{flutter}} build apk --release
+    @{{flutter}} build apk --release -t lib/main_mobile.dart
+
+# 打包并安装 APK 到已连接设备，可附加安装参数：just apk -d <设备>
+[group('构建')]
+apk *args:
+    @{{flutter}} build apk --release -t lib/main_mobile.dart
+    @{{flutter}} install --release --use-application-binary=build/app/outputs/flutter-apk/app-release.apk {{args}}
 
 # 构建 Windows 桌面版
 [group('构建')]
@@ -145,7 +151,7 @@ build-macos:
 # 构建 iOS 包（未签名）
 [group('构建')]
 build-ios:
-    @{{flutter}} build ios --release --no-codesign
+    @{{flutter}} build ios --release --no-codesign -t lib/main_mobile.dart
 
 # ---------------------------------------------------------------- 工具
 # 重新生成各平台应用图标（Android / iOS / macOS / Windows / Linux）

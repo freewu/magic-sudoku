@@ -88,6 +88,7 @@ just analyze           # 静态分析
 just check             # 提交前检查：格式 + 分析 + 测试 + 图标
 just build-windows     # 构建 Windows 版
 just build-apk         # 构建 Android APK
+just apk               # 打包并安装 Android APK（可加 -d <设备> 指定目标）
 just build-linux       # 构建 Linux 版
 just build-macos       # 构建 macOS 版
 just build-ios         # 构建 iOS 包（未签名）
