@@ -356,6 +356,43 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('对局页：切换难度需确认，取消不修改', (WidgetTester tester) async {
+    final SettingsController controller = testController(
+      games: <GridSize, GameState>{
+        GridSize.four: fillCell(sampleState(), 0, 1, 2),
+      },
+    );
+    await pumpApp(tester, controller);
+    await tester.tap(find.byKey(const Key('grid-card-4')));
+    await tester.pumpAndSettle();
+
+    final Finder hard = find.byKey(const Key('game-difficulty-hard'));
+    await tester.ensureVisible(hard);
+    await tester.pumpAndSettle();
+    await tester.tap(hard);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('confirm-dialog')), findsOneWidget);
+    expect(find.text(t.confirmRestartTitle), findsOneWidget);
+
+    // 取消：难度和当前进度都不修改。
+    await tester.tap(find.byKey(const Key('confirm-cancel')));
+    await tester.pumpAndSettle();
+    GameState state = controller.savedGame(GridSize.four)!;
+    expect(state.difficulty, Difficulty.easy);
+    expect(state.grid[0][1], 2);
+
+    // 确认：应用新难度并重新开始当前题目。
+    await tester.tap(hard);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-action')));
+    await tester.pumpAndSettle();
+    state = controller.savedGame(GridSize.four)!;
+    expect(state.difficulty, Difficulty.hard);
+    expect(state.grid, samplePuzzle4);
+    expect(state.elapsed, 0);
+    await disposeApp(tester);
+  });
+
   testWidgets('通关：弹窗显示新纪录与解锁提示，再来一局', (WidgetTester tester) async {
     final SettingsController controller = testController(
       wins: <GridSize, int>{GridSize.four: kUnlockWins - 1},

@@ -202,6 +202,27 @@ class _GamePageState extends State<GamePage> {
       if (!ok || !mounted) return;
     }
     game.restart();
+    _afterRestart(game);
+  }
+
+  Future<void> _handleDifficultyChanged(Difficulty difficulty) async {
+    final GameController? game = _game;
+    if (game == null || game.solved || difficulty == game.difficulty) return;
+    final bool ok = await showConfirmDialog(
+      context,
+      title: t.confirmRestartTitle,
+      body: t.confirmRestartBody,
+      cancelLabel: t.cancelLabel,
+      confirmLabel: t.confirmRestartAction,
+      destructive: true,
+    );
+    if (!ok || !mounted) return;
+    game.setDifficulty(difficulty);
+    game.restart();
+    _afterRestart(game);
+  }
+
+  void _afterRestart(GameController game) {
     _hintTimer?.cancel();
     setState(() {
       _selected = _firstEmpty(game.state);
@@ -629,10 +650,7 @@ class _GamePageState extends State<GamePage> {
       children: <Widget>[
         SegmentedSelector<Difficulty>(
           selected: game.difficulty,
-          onChanged: (Difficulty value) {
-            if (game.solved) return;
-            game.setDifficulty(value);
-          },
+          onChanged: _handleDifficultyChanged,
           options: <SelectorOption<Difficulty>>[
             for (final Difficulty difficulty in Difficulty.all)
               SelectorOption<Difficulty>(
