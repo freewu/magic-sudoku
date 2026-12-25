@@ -152,9 +152,6 @@ abstract class AppStrings {
   String get settingsAbout;
   String get aboutDescription;
   String get aboutVersion;
-  String get aboutRepo;
-  String get aboutRepoAction;
-  String get aboutLinkCopied;
   String get unlockCodeTitle;
   String get unlockCodeHint;
   String get unlockCodeAction;
@@ -453,8 +450,7 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get settingsAbout => '关于';
   @override
-  String get aboutDescription =>
-      '使用 Flutter 开发的数独应用，支持 4×4 / 6×6 / 9×9 宫格与多档难度，完全离线运行，所有题目保证唯一解。';
+  String get aboutDescription => '支持 4×4 / 6×6 / 9×9 宫格与多档难度，完全离线运行，所有题目保证唯一解。';
   @override
   String get aboutVersion => '版本';
   @override
@@ -463,12 +459,6 @@ class _ZhHansStrings extends AppStrings {
   String get trayShowWindow => '显示窗体';
   @override
   String get trayQuit => '退出';
-  @override
-  String get aboutRepo => '仓库';
-  @override
-  String get aboutRepoAction => '复制仓库地址';
-  @override
-  String get aboutLinkCopied => '仓库地址已复制';
   @override
   String get unlockCodeTitle => '输入口令';
   @override
@@ -770,8 +760,7 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get settingsAbout => '關於';
   @override
-  String get aboutDescription =>
-      '使用 Flutter 開發的數獨應用，支援 4×4 / 6×6 / 9×9 宮格與多檔難度，完全離線執行，所有題目保證唯一解。';
+  String get aboutDescription => '支援 4×4 / 6×6 / 9×9 宮格與多檔難度，完全離線執行，所有題目保證唯一解。';
   @override
   String get aboutVersion => '版本';
   @override
@@ -780,12 +769,6 @@ class _ZhHantStrings extends AppStrings {
   String get trayShowWindow => '顯示視窗';
   @override
   String get trayQuit => '退出';
-  @override
-  String get aboutRepo => '倉庫';
-  @override
-  String get aboutRepoAction => '複製倉庫網址';
-  @override
-  String get aboutLinkCopied => '倉庫網址已複製';
   @override
   String get unlockCodeTitle => '輸入口令';
   @override
@@ -1121,7 +1104,7 @@ class _EnStrings extends AppStrings {
   String get settingsAbout => 'About';
   @override
   String get aboutDescription =>
-      'A Sudoku app built with Flutter, supporting 4×4 / 6×6 / 9×9 grids and four difficulty levels. Runs fully offline with a unique solution for every puzzle.';
+      'A Sudoku app supporting 4×4 / 6×6 / 9×9 grids and four difficulty levels. Runs fully offline with a unique solution for every puzzle.';
   @override
   String get aboutVersion => 'Version';
   @override
@@ -1130,12 +1113,6 @@ class _EnStrings extends AppStrings {
   String get trayShowWindow => 'Show Window';
   @override
   String get trayQuit => 'Quit';
-  @override
-  String get aboutRepo => 'Repository';
-  @override
-  String get aboutRepoAction => 'Copy repository URL';
-  @override
-  String get aboutLinkCopied => 'Repository URL copied';
   @override
   String get unlockCodeTitle => 'Enter code';
   @override
@@ -1438,7 +1415,7 @@ class _JaStrings extends AppStrings {
   String get settingsAbout => 'このアプリについて';
   @override
   String get aboutDescription =>
-      'Flutter で開発した数独アプリ。4×4 / 6×6 / 9×9 盤面と 4 段階の難易度に対応し、完全オフラインで動作します。すべての問題は唯一解です。';
+      '4×4 / 6×6 / 9×9 盤面と 4 段階の難易度に対応した数独アプリ。完全オフラインで動作します。すべての問題は唯一解です。';
   @override
   String get aboutVersion => 'バージョン';
   @override
@@ -1447,12 +1424,6 @@ class _JaStrings extends AppStrings {
   String get trayShowWindow => 'ウィンドウを表示';
   @override
   String get trayQuit => '終了';
-  @override
-  String get aboutRepo => 'リポジトリ';
-  @override
-  String get aboutRepoAction => 'リポジトリ URL をコピー';
-  @override
-  String get aboutLinkCopied => 'リポジトリ URL をコピーしました';
   @override
   String get unlockCodeTitle => 'コードを入力';
   @override
@@ -1789,7 +1760,7 @@ class _EsStrings extends AppStrings {
   String get settingsAbout => 'Acerca de';
   @override
   String get aboutDescription =>
-      'Aplicación de sudoku desarrollada con Flutter, compatible con tableros 4×4 / 6×6 / 9×9 y cuatro niveles de dificultad. Funciona sin conexión y todos los puzzles tienen solución única.';
+      'Aplicación de sudoku compatible con tableros 4×4 / 6×6 / 9×9 y cuatro niveles de dificultad. Funciona sin conexión y todos los puzzles tienen solución única.';
   @override
   String get aboutVersion => 'Versión';
   @override
@@ -1798,12 +1769,6 @@ class _EsStrings extends AppStrings {
   String get trayShowWindow => 'Mostrar ventana';
   @override
   String get trayQuit => 'Salir';
-  @override
-  String get aboutRepo => 'Repositorio';
-  @override
-  String get aboutRepoAction => 'Copiar URL del repositorio';
-  @override
-  String get aboutLinkCopied => 'URL del repositorio copiada';
   @override
   String get unlockCodeTitle => 'Ingresar código';
   @override

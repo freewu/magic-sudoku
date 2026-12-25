@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../core/app_info.dart';
 import '../l10n/app_i18n.dart';
@@ -53,14 +52,6 @@ class SettingsPage extends StatelessWidget {
       ..showSnackBar(SnackBar(content: Text(t.resetProgressToast)));
   }
 
-  Future<void> _copyRepoUrl(BuildContext context) async {
-    await Clipboard.setData(const ClipboardData(text: kRepoUrl));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(t.aboutLinkCopied)));
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -94,7 +85,6 @@ class SettingsPage extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       _AboutCard(
-                        onCopyRepo: () => _copyRepoUrl(context),
                         onVersionTripleTap: () =>
                             showUnlockCodeDialog(context, controller),
                       ),
@@ -504,12 +494,8 @@ class _DataActionRow extends StatelessWidget {
 }
 
 class _AboutCard extends StatelessWidget {
-  const _AboutCard({
-    required this.onCopyRepo,
-    required this.onVersionTripleTap,
-  });
+  const _AboutCard({required this.onVersionTripleTap});
 
-  final VoidCallback onCopyRepo;
   final VoidCallback onVersionTripleTap;
 
   @override
@@ -543,45 +529,6 @@ class _AboutCard extends StatelessWidget {
                   color: AppColors.textPrimary,
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            t.aboutRepo,
-            style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: 6),
-          Container(
-            padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceHigh,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    kRepoUrl,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textPrimary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  key: const Key('settings-copy-repo'),
-                  tooltip: t.aboutRepoAction,
-                  onPressed: onCopyRepo,
-                  icon: Icon(
-                    Icons.copy_rounded,
-                    size: 17,
-                    color: AppColors.primary,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
             ),
           ),
         ],

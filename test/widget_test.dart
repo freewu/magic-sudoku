@@ -464,6 +464,9 @@ void main() {
     await pumpApp(tester, controller);
     await tester.tap(find.byKey(const Key('nav-settings')));
     await tester.pumpAndSettle();
+    // 关于卡片不显示仓库信息和 Flutter 字样。
+    expect(find.textContaining('github.com'), findsNothing);
+    expect(find.textContaining('Flutter'), findsNothing);
 
     // 主题
     await tester.tap(find.byKey(const Key('settings-theme-light')));
