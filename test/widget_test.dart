@@ -1025,7 +1025,11 @@ void main() {
         find.byKey(const Key('battle-setup-actions')),
       );
       expect(setupActions.center.dx, closeTo(512, 1));
-      expect(setupActions.width, lessThanOrEqualTo(340.1));
+      expect(setupActions.width, lessThanOrEqualTo(250.1));
+      expect(
+        tester.getRect(find.byKey(const Key('battle-setup-start'))).center.dx,
+        closeTo(512, 1),
+      );
       await tester.tap(find.byKey(const Key('battle-setup-cancel')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('battle-setup-dialog')), findsNothing);
@@ -1190,7 +1194,11 @@ void main() {
       find.byKey(const Key('battle-result-actions')),
     );
     expect(resultActions.center.dx, closeTo(512, 1));
-    expect(resultActions.width, lessThanOrEqualTo(340.1));
+    expect(resultActions.width, lessThanOrEqualTo(250.1));
+    expect(
+      tester.getRect(find.byKey(const Key('battle-result-again'))).center.dx,
+      closeTo(512, 1),
+    );
     expect(find.text(t.battleResultTitle), findsOneWidget);
     expect(find.text(t.battleTie), findsOneWidget);
     expect(find.text(t.battleTieReason), findsOneWidget);

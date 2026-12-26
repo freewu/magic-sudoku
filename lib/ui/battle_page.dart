@@ -889,47 +889,44 @@ class _BattleResultDialog extends StatelessWidget {
               const SizedBox(height: 20),
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 340),
-                  child: Row(
+                  constraints: const BoxConstraints(maxWidth: 250),
+                  child: Column(
                     key: const Key('battle-result-actions'),
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Expanded(
-                        child: OutlinedButton(
-                          key: const Key('battle-result-back'),
-                          onPressed: () =>
-                              Navigator.of(context)
-                                  .pop(_BattleResultAction.back),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.textSecondary,
-                            side: BorderSide(color: AppColors.outline),
-                            minimumSize: const Size.fromHeight(46),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(13),
-                            ),
+                      OutlinedButton(
+                        key: const Key('battle-result-back'),
+                        onPressed: () =>
+                            Navigator.of(context).pop(_BattleResultAction.back),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.textSecondary,
+                          side: BorderSide(color: AppColors.outline),
+                          minimumSize: const Size.fromHeight(46),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
                           ),
-                          child: Text(t.backLabel),
                         ),
+                        child: Text(t.backLabel),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          key: const Key('battle-result-again'),
-                          onPressed: () =>
-                              Navigator.of(context)
-                                  .pop(_BattleResultAction.again),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: accent,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size.fromHeight(46),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(13),
-                            ),
+                      const SizedBox(height: 10),
+                      FilledButton.icon(
+                        key: const Key('battle-result-again'),
+                        onPressed: () =>
+                            Navigator.of(context)
+                                .pop(_BattleResultAction.again),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: accent,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(46),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(13),
                           ),
-                          icon: const Icon(Icons.replay_rounded, size: 18),
-                          label: Text(
-                            t.battleAgain,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
+                        ),
+                        icon: const Icon(Icons.replay_rounded, size: 18),
+                        label: Text(
+                          t.battleAgain,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
