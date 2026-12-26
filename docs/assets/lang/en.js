@@ -24,7 +24,7 @@ window.MAGIC_SUDOKU_I18N["en"] = {
   "heroPhoneGame": "Play · Notes, timer and live highlights",
   "stats": [
     { "value": "3", "label": "Classic grids" },
-    { "value": "13", "label": "Advanced variants" },
+    { "value": "14", "label": "Advanced variants" },
     { "value": "5", "label": "Interface languages" },
     { "value": "100%", "label": "Offline play" }
   ],
@@ -58,7 +58,7 @@ window.MAGIC_SUDOKU_I18N["en"] = {
     }
   ],
   "variantsEyebrow": "Advanced variants",
-  "variantsTitle": "Thirteen variants, each with its own logic",
+  "variantsTitle": "Fourteen variants, each with its own logic",
   "variantsLead": "All variants use a fixed 9×9 grid and include notes, hints, undo and auto-save, with independent best times and win counts.",
   "variants": [
     { "name": "Killer Sudoku", "desc": "Digits in each dashed cage sum to its top-left target" },
@@ -73,7 +73,8 @@ window.MAGIC_SUDOKU_I18N["en"] = {
     { "name": "Non-consecutive Sudoku", "desc": "Orthogonally adjacent cells cannot hold consecutive digits" },
     { "name": "Kropki Sudoku", "desc": "White dots join digits differing by 1; black dots join double/half pairs" },
     { "name": "V/X Sudoku", "desc": "V marks adjacent digits summing to 5; X marks digits summing to 10" },
-    { "name": "German Whisper Sudoku", "desc": "Adjacent digits on a whisper line differ by at least 5" }
+    { "name": "German Whisper Sudoku", "desc": "Adjacent digits on a whisper line differ by at least 5" },
+    { "name": "Mixed Sudoku", "desc": "Killer cages, thermometers, arrows and anti-knight combined — difficulty multiplies" }
   ],
   "screensEyebrow": "Mobile interface",
   "screensTitle": "Real mobile screenshots",
@@ -94,7 +95,7 @@ window.MAGIC_SUDOKU_I18N["en"] = {
     {
       "key": "advanced",
       "title": "Advanced variants",
-      "desc": "Thirteen 9×9 variant modes with separate best times, win counts and saved games, ready whenever you are."
+      "desc": "Fourteen 9×9 variant modes with separate best times, win counts and saved games, ready whenever you are."
     },
     {
       "key": "ranking",

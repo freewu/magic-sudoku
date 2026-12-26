@@ -149,6 +149,51 @@ void main() {
       expect(restoredWhisper!.whispers, whisper.whispers);
       expect(restoredWhisper.hasWhispers, isTrue);
 
+      final VariantSpec mixed = VariantSpec(
+        variant: SudokuVariant.mixed,
+        cages: <Cage>[
+          for (int r = 0; r < 9; r++)
+            Cage(
+              cells: <int>[for (int c = 0; c < 9; c++) r * 9 + c],
+              target: 45,
+            ),
+        ],
+        thermos: const <Thermo>[
+          Thermo(cells: <int>[0, 1, 2]),
+        ],
+        arrows: const <Arrow>[
+          Arrow(circle: 10, arm: <int>[19, 28]),
+        ],
+      );
+      final VariantSpec? restoredMixed = VariantSpec.fromJson(
+        jsonDecode(jsonEncode(mixed.toJson())),
+        SudokuVariant.mixed,
+      );
+      expect(restoredMixed, isNotNull);
+      expect(restoredMixed!.variant, SudokuVariant.mixed);
+      expect(restoredMixed.hasCages, isTrue);
+      expect(restoredMixed.hasThermos, isTrue);
+      expect(restoredMixed.hasArrows, isTrue);
+      expect(restoredMixed.isAntiKnight, isTrue);
+      expect(restoredMixed.cages.length, 9);
+      expect(restoredMixed.thermos.length, 1);
+      expect(restoredMixed.arrows.length, 1);
+
+      // 混合数独缺少任意一类规则均视为非法。
+      expect(
+        VariantSpec.fromJson(<String, Object?>{
+          'cages': mixed.cages.map((Cage c) => c.toJson()).toList(),
+        }, SudokuVariant.mixed),
+        isNull,
+      );
+      expect(
+        VariantSpec.fromJson(<String, Object?>{
+          'cages': mixed.cages.map((Cage c) => c.toJson()).toList(),
+          'thermos': mixed.thermos.map((Thermo t) => t.toJson()).toList(),
+        }, SudokuVariant.mixed),
+        isNull,
+      );
+
       // 反马 / 反王 / 连续无需附加规则字段。
       for (final SudokuVariant variant in <SudokuVariant>[
         SudokuVariant.antiKnight,
@@ -292,7 +337,7 @@ void main() {
   });
 
   group('变体题目生成', () {
-    test('十三种变体均生成合法唯一解题', () {
+    test('十四种变体均生成合法唯一解题', () {
       for (int i = 0; i < SudokuVariant.all.length; i++) {
         final SudokuVariant variant = SudokuVariant.all[i];
         final VariantPuzzle puzzle = generateVariantPuzzle(
@@ -435,6 +480,45 @@ void main() {
       expect(conflicts, contains(region[0]));
       expect(conflicts, contains(region[1]));
       expect(isVariantSolved(broken, jigsawPuzzle.spec), isFalse);
+    });
+
+    test('混合数独叠加四类规则且难度成倍增加', () {
+      final List<VariantPuzzle> puzzles = <VariantPuzzle>[
+        for (final Difficulty difficulty in Difficulty.all)
+          generateVariantPuzzle(
+            SudokuVariant.mixed,
+            difficulty,
+            seed: 700 + difficulty.index,
+          ),
+      ];
+      int previousClues = 999;
+      for (final VariantPuzzle puzzle in puzzles) {
+        final VariantSpec spec = puzzle.spec;
+        expect(spec.variant, SudokuVariant.mixed);
+        expect(spec.cages, isNotEmpty);
+        expect(spec.thermos, isNotEmpty);
+        expect(spec.arrows, isNotEmpty);
+        expect(spec.isAntiKnight, isTrue);
+        // 笼覆盖全部 81 格。
+        final Set<int> covered = <int>{
+          for (final Cage cage in spec.cages) ...cage.cells,
+        };
+        expect(covered.length, 81);
+        // 难度提升时提示数不增加。
+        expect(puzzle.clues, lessThanOrEqualTo(previousClues));
+        previousClues = puzzle.clues;
+        // 完整解满足全部叠加规则，题面唯一解。
+        expect(isVariantSolved(puzzle.solution, spec), isTrue);
+        expect(variantConflictSet(puzzle.solution, spec), isEmpty);
+        expect(countVariantSolutions(puzzle.puzzle, spec), 1);
+      }
+      // 与单一规则变体相比，简单难度提示数明显更少。
+      final VariantPuzzle single = generateVariantPuzzle(
+        SudokuVariant.killer,
+        Difficulty.easy,
+        seed: 900,
+      );
+      expect(puzzles.first.clues, lessThan(single.clues));
     });
 
     test('三明治边界求和与基础规则校验', () {

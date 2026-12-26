@@ -21,7 +21,8 @@ enum SudokuVariant {
   nonConsecutive('non_consecutive'),
   kropki('kropki'),
   vx('vx'),
-  germanWhisper('german_whisper');
+  germanWhisper('german_whisper'),
+  mixed('mixed');
 
   const SudokuVariant(this.code);
 
@@ -450,12 +451,17 @@ class VariantSpec {
   /// 德国耳语数独的耳语线。
   final List<WhisperLine> whispers;
 
+  bool get _isMixed => variant == SudokuVariant.mixed;
+
   bool get hasCages =>
-      variant == SudokuVariant.killer || variant == SudokuVariant.product;
+      variant == SudokuVariant.killer ||
+      variant == SudokuVariant.product ||
+      _isMixed;
 
   bool get isProduct => variant == SudokuVariant.product;
 
-  bool get hasArrows => variant == SudokuVariant.arrow;
+  bool get hasArrows =>
+      variant == SudokuVariant.arrow || (_isMixed && arrows.isNotEmpty);
 
   bool get hasSandwich => variant == SudokuVariant.sandwich;
 
@@ -463,9 +469,10 @@ class VariantSpec {
 
   bool get isJigsaw => variant == SudokuVariant.jigsaw;
 
-  bool get hasThermos => variant == SudokuVariant.thermo && thermos.isNotEmpty;
+  bool get hasThermos =>
+      (variant == SudokuVariant.thermo || _isMixed) && thermos.isNotEmpty;
 
-  bool get isAntiKnight => variant == SudokuVariant.antiKnight;
+  bool get isAntiKnight => variant == SudokuVariant.antiKnight || _isMixed;
 
   bool get isAntiKing => variant == SudokuVariant.antiKing;
 
@@ -510,22 +517,38 @@ class VariantSpec {
   static VariantSpec? fromJson(Object? raw, SudokuVariant variant) {
     if (raw is! Map) return null;
     if (variant == SudokuVariant.killer || variant == SudokuVariant.product) {
-      final Object? rawCages = raw['cages'];
-      if (rawCages is! List || rawCages.isEmpty) return null;
-      final List<Cage> cages = <Cage>[];
-      final Set<int> seen = <int>{};
-      for (final Object? item in rawCages) {
-        final Cage? cage = Cage.fromJson(item);
-        if (cage == null) return null;
-        for (final int cell in cage.cells) {
-          if (!seen.add(cell)) return null; // 笼之间不允许重叠
-        }
-        cages.add(cage);
-      }
-      if (seen.length != kVariantCellCount) return null;
+      final List<Cage>? cages = _parseCageList(raw['cages']);
+      if (cages == null) return null;
       return VariantSpec(
         variant: variant,
         cages: List<Cage>.unmodifiable(cages),
+      );
+    }
+    if (variant == SudokuVariant.mixed) {
+      // 混合数独：杀手笼 + 温度计 + 箭头 + 无马（由 variant 隐含）。
+      final List<Cage>? cages = _parseCageList(raw['cages']);
+      final List<Thermo>? thermos = _parseLineList<Thermo>(
+        raw['thermos'],
+        Thermo.fromJson,
+      );
+      final List<Arrow>? arrows = _parseLineList<Arrow>(
+        raw['arrows'],
+        Arrow.fromJson,
+      );
+      if (cages == null || thermos == null || arrows == null) return null;
+      final Set<String> thermoSeen = <String>{};
+      for (final Thermo thermo in thermos) {
+        if (!thermoSeen.add(thermo.cells.join(','))) return null;
+      }
+      final Set<int> circles = <int>{};
+      for (final Arrow arrow in arrows) {
+        if (!circles.add(arrow.circle)) return null;
+      }
+      return VariantSpec(
+        variant: variant,
+        cages: List<Cage>.unmodifiable(cages),
+        thermos: List<Thermo>.unmodifiable(thermos),
+        arrows: List<Arrow>.unmodifiable(arrows),
       );
     }
     if (variant == SudokuVariant.arrow) {
@@ -634,6 +657,22 @@ class VariantSpec {
       rowClues: List<int?>.unmodifiable(rows),
       colClues: List<int?>.unmodifiable(cols),
     );
+  }
+
+  static List<Cage>? _parseCageList(Object? rawCages) {
+    if (rawCages is! List || rawCages.isEmpty) return null;
+    final List<Cage> cages = <Cage>[];
+    final Set<int> seen = <int>{};
+    for (final Object? item in rawCages) {
+      final Cage? cage = Cage.fromJson(item);
+      if (cage == null) return null;
+      for (final int cell in cage.cells) {
+        if (!seen.add(cell)) return null; // 笼之间不允许重叠
+      }
+      cages.add(cage);
+    }
+    if (seen.length != kVariantCellCount) return null;
+    return cages;
   }
 
   static List<List<int>>? _parseRegions(Object? raw) {

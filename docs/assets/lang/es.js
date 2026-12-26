@@ -1,7 +1,7 @@
 window.MAGIC_SUDOKU_I18N = window.MAGIC_SUDOKU_I18N || {};
 window.MAGIC_SUDOKU_I18N["es"] = {
   "metaTitle": "Magic Sudoku · Sudoku offline multiplataforma",
-  "metaDesc": "Magic Sudoku es una app de sudoku offline multiplataforma con clásicos 4×4, 6×6 y 9×9, trece variantes avanzadas, cinco idiomas y temas claro y oscuro.",
+  "metaDesc": "Magic Sudoku es una app de sudoku offline multiplataforma con clásicos 4×4, 6×6 y 9×9, catorce variantes avanzadas, cinco idiomas y temas claro y oscuro.",
   "brandTagline": "Sudoku offline en todas partes",
   "navFeatures": "Características",
   "navVariants": "Variantes",
@@ -16,7 +16,7 @@ window.MAGIC_SUDOKU_I18N["es"] = {
   "heroBadge": "Multiplataforma · Sin conexión · Sin cuenta",
   "heroTitleA": "Un sudoku elegante",
   "heroTitleB": "para disfrutar en calma",
-  "heroLead": "Desde 4×4 hasta el clásico 9×9 y trece variantes avanzadas. Disponible en Windows, Linux, macOS, Android e iOS, con cinco idiomas y temas claros u oscuros, todo sin conexión.",
+  "heroLead": "Desde 4×4 hasta el clásico 9×9 y catorce variantes avanzadas. Disponible en Windows, Linux, macOS, Android e iOS, con cinco idiomas y temas claros u oscuros, todo sin conexión.",
   "heroPrimary": "Descargar la última versión",
   "heroSecondary": "Ver en GitHub",
   "heroNote": "Gratis y de código abierto · Licencia MIT · Todos los datos se quedan en tu dispositivo",
@@ -24,7 +24,7 @@ window.MAGIC_SUDOKU_I18N["es"] = {
   "heroPhoneGame": "Partida · Notas, tiempo y resaltado en vivo",
   "stats": [
     { "value": "3", "label": "Cuadrículas clásicas" },
-    { "value": "13", "label": "Variantes avanzadas" },
+    { "value": "14", "label": "Variantes avanzadas" },
     { "value": "5", "label": "Idiomas" },
     { "value": "100%", "label": "Sin conexión" }
   ],
@@ -38,7 +38,7 @@ window.MAGIC_SUDOKU_I18N["es"] = {
     },
     {
       "title": "Cuatro niveles de dificultad",
-      "desc": "Todas las cuadrículas clásicas y las trece variantes ofrecen Fácil, Medio, Difícil y Experto, con mejor tiempo propio para cada nivel."
+      "desc": "Todas las cuadrículas clásicas y las catorce variantes ofrecen Fácil, Medio, Difícil y Experto, con mejor tiempo propio para cada nivel."
     },
     {
       "title": "Herramientas para concentrarte",
@@ -58,7 +58,7 @@ window.MAGIC_SUDOKU_I18N["es"] = {
     }
   ],
   "variantsEyebrow": "Variantes avanzadas",
-  "variantsTitle": "Trece variantes, cada una con su lógica",
+  "variantsTitle": "Catorce variantes, cada una con su lógica",
   "variantsLead": "Todas usan un tablero fijo de 9×9 e incluyen notas, pistas, deshacer y guardado automático, con mejores tiempos y victorias independientes.",
   "variants": [
     { "name": "Sudoku Killer", "desc": "Los números de cada jaula discontinua suman el objetivo de arriba a la izquierda" },
@@ -73,7 +73,8 @@ window.MAGIC_SUDOKU_I18N["es"] = {
     { "name": "Sudoku No Consecutivo", "desc": "Las casillas adyacentes en línea no pueden tener números consecutivos" },
     { "name": "Sudoku Kropki", "desc": "Punto blanco: diferencia 1; punto negro: uno es el doble del otro" },
     { "name": "Sudoku V/X", "desc": "La V indica suma 5 entre dos casillas; la X indica suma 10" },
-    { "name": "Sudoku Susurro Alemán", "desc": "En una línea de susurro, los números adyacentes difieren al menos 5" }
+    { "name": "Sudoku Susurro Alemán", "desc": "En una línea de susurro, los números adyacentes difieren al menos 5" },
+    { "name": "Sudoku Mixto", "desc": "Combina jaulas asesinas, termómetros, flechas y anti-caballo: la dificultad se multiplica" }
   ],
   "screensEyebrow": "Interfaz móvil",
   "screensTitle": "Capturas reales en móvil",
@@ -94,7 +95,7 @@ window.MAGIC_SUDOKU_I18N["es"] = {
     {
       "key": "advanced",
       "title": "Variantes avanzadas",
-      "desc": "Trece variantes en 9×9 con sus propios mejores tiempos, victorias y partidas guardadas, listas para continuar cuando quieras."
+      "desc": "Catorce variantes en 9×9 con sus propios mejores tiempos, victorias y partidas guardadas, listas para continuar cuando quieras."
     },
     {
       "key": "ranking",

@@ -87,6 +87,7 @@ void main() {
     );
     expect(find.byKey(const Key('variant-card-kropki')), findsOneWidget);
     expect(find.byKey(const Key('variant-card-vx')), findsOneWidget);
+    expect(find.byKey(const Key('variant-card-mixed')), findsOneWidget);
     expect(
       find.byKey(const Key('variant-card-german_whisper')),
       findsOneWidget,
@@ -762,7 +763,7 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('棋盘可渲染十三种变体规则叠加层', (WidgetTester tester) async {
+  testWidgets('棋盘可渲染十四种变体规则叠加层', (WidgetTester tester) async {
     final GameState base = sampleVariantState();
     GameState stateFor(VariantSpec spec) => GameState(
       size: GridSize.nine,
@@ -845,6 +846,18 @@ void main() {
         whispers: <WhisperLine>[
           WhisperLine(cells: <int>[0, 1, 2]),
           WhisperLine(cells: <int>[8, 17, 26]),
+        ],
+      ),
+      const VariantSpec(
+        variant: SudokuVariant.mixed,
+        cages: <Cage>[
+          Cage(cells: <int>[0, 1, 2, 3, 4, 5, 6, 7, 8], target: 45),
+        ],
+        thermos: <Thermo>[
+          Thermo(cells: <int>[9, 18, 27]),
+        ],
+        arrows: <Arrow>[
+          Arrow(circle: 20, arm: <int>[29, 38]),
         ],
       ),
     ];

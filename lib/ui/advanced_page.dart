@@ -9,7 +9,7 @@ import 'game_page.dart';
 import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 
-/// 高阶页：十三种 9×9 变体数独入口。
+/// 高阶页：十四种 9×9 变体数独入口。
 class AdvancedPage extends StatelessWidget {
   const AdvancedPage({super.key, required this.controller});
 
@@ -29,6 +29,7 @@ class AdvancedPage extends StatelessWidget {
     SudokuVariant.kropki => AppColors.primary,
     SudokuVariant.vx => AppColors.tertiary,
     SudokuVariant.germanWhisper => AppColors.violet,
+    SudokuVariant.mixed => AppColors.orange,
   };
 
   IconData _iconOf(SudokuVariant variant) => switch (variant) {
@@ -45,6 +46,7 @@ class AdvancedPage extends StatelessWidget {
     SudokuVariant.kropki => Icons.brightness_1_outlined,
     SudokuVariant.vx => Icons.compare_arrows_rounded,
     SudokuVariant.germanWhisper => Icons.graphic_eq_rounded,
+    SudokuVariant.mixed => Icons.layers_rounded,
   };
 
   void _openGame(BuildContext context, SudokuVariant variant) {

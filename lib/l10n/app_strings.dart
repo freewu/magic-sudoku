@@ -336,7 +336,7 @@ class _ZhHansStrings extends AppStrings {
   @override
   String get advancedTitle => '高阶';
   @override
-  String get advancedSubtitle => '十三种 9×9 变体玩法，完成题目同样记录最佳用时';
+  String get advancedSubtitle => '十四种 9×9 变体玩法，完成题目同样记录最佳用时';
   @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => '杀手数独',
@@ -352,6 +352,7 @@ class _ZhHansStrings extends AppStrings {
     SudokuVariant.kropki => 'Kropki 数独',
     SudokuVariant.vx => 'V/X 数独',
     SudokuVariant.germanWhisper => '德语耳语数独',
+    SudokuVariant.mixed => '混合数独',
   };
   @override
   String variantDesc(SudokuVariant variant) => switch (variant) {
@@ -368,6 +369,7 @@ class _ZhHansStrings extends AppStrings {
     SudokuVariant.kropki => '白点两侧数字差 1，黑点两侧数字成两倍关系',
     SudokuVariant.vx => 'V 标记两侧数字和为 5，X 标记两侧数字和为 10',
     SudokuVariant.germanWhisper => '耳语线上相邻格子的数字之差至少为 5',
+    SudokuVariant.mixed => '同时叠加杀手笼、温度计、箭头与无马规则，推理难度成倍增加',
   };
 
   @override
@@ -646,7 +648,7 @@ class _ZhHantStrings extends AppStrings {
   @override
   String get advancedTitle => '高階';
   @override
-  String get advancedSubtitle => '十三種 9×9 變體玩法，完成題目同樣記錄最佳用時';
+  String get advancedSubtitle => '十四種 9×9 變體玩法，完成題目同樣記錄最佳用時';
   @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => '殺手數獨',
@@ -662,6 +664,7 @@ class _ZhHantStrings extends AppStrings {
     SudokuVariant.kropki => 'Kropki 數獨',
     SudokuVariant.vx => 'V/X 數獨',
     SudokuVariant.germanWhisper => '德語耳語數獨',
+    SudokuVariant.mixed => '混合數獨',
   };
   @override
   String variantDesc(SudokuVariant variant) => switch (variant) {
@@ -678,6 +681,7 @@ class _ZhHantStrings extends AppStrings {
     SudokuVariant.kropki => '白點兩側數字差 1，黑點兩側數字成兩倍關係',
     SudokuVariant.vx => 'V 標記兩側數字和為 5，X 標記兩側數字和為 10',
     SudokuVariant.germanWhisper => '耳語線上相鄰格子的數字之差至少為 5',
+    SudokuVariant.mixed => '同時疊加殺手籠、溫度計、箭頭與無馬規則，推理難度成倍增加',
   };
 
   @override
@@ -971,7 +975,7 @@ class _EnStrings extends AppStrings {
   String get advancedTitle => 'Advanced';
   @override
   String get advancedSubtitle =>
-      'Thirteen 9×9 variant modes with separate best times and saves';
+      'Fourteen 9×9 variant modes with separate best times and saves';
   @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => 'Killer Sudoku',
@@ -987,6 +991,7 @@ class _EnStrings extends AppStrings {
     SudokuVariant.kropki => 'Kropki Sudoku',
     SudokuVariant.vx => 'V/X Sudoku',
     SudokuVariant.germanWhisper => 'German Whisper Sudoku',
+    SudokuVariant.mixed => 'Mixed Sudoku',
   };
   @override
   String variantDesc(SudokuVariant variant) => switch (variant) {
@@ -1013,6 +1018,7 @@ class _EnStrings extends AppStrings {
       'V marks adjacent digits summing to 5; X marks digits summing to 10',
     SudokuVariant.germanWhisper =>
       'Adjacent digits on a whisper line differ by at least 5',
+    SudokuVariant.mixed => 'Killer cages, thermometers, arrows and anti-knight rules combined — difficulty multiplies',
   };
 
   @override
@@ -1300,7 +1306,7 @@ class _JaStrings extends AppStrings {
   @override
   String get advancedTitle => '上級';
   @override
-  String get advancedSubtitle => '13 種類の 9×9 バリエーション。ベストタイムや続きからも個別に保存されます';
+  String get advancedSubtitle => '14 種類の 9×9 バリエーション。ベストタイムや続きからも個別に保存されます';
   @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => 'キラー数独',
@@ -1316,6 +1322,7 @@ class _JaStrings extends AppStrings {
     SudokuVariant.kropki => 'クロプキ数独',
     SudokuVariant.vx => 'V/X 数独',
     SudokuVariant.germanWhisper => 'ジャーマンウィスパー数独',
+    SudokuVariant.mixed => 'ミックス数独',
   };
   @override
   String variantDesc(SudokuVariant variant) => switch (variant) {
@@ -1332,6 +1339,7 @@ class _JaStrings extends AppStrings {
     SudokuVariant.kropki => '白い点の両側は差が 1、黒い点の両側は 2 倍の関係です',
     SudokuVariant.vx => 'V は両側の和が 5、X は両側の和が 10 になる印です',
     SudokuVariant.germanWhisper => 'ささやきライン上の隣接マスは数字の差が 5 以上です',
+    SudokuVariant.mixed => 'キラー籠・温度計・矢印・アンチナイトを同時に適用。推論の難しさが何倍にもなります',
   };
 
   @override
@@ -1627,7 +1635,7 @@ class _EsStrings extends AppStrings {
   String get advancedTitle => 'Avanzado';
   @override
   String get advancedSubtitle =>
-      'Trece variantes 9×9 con mejores tiempos y partidas guardadas propias';
+      'Catorce variantes 9×9 con mejores tiempos y partidas guardadas propias';
   @override
   String variantName(SudokuVariant variant) => switch (variant) {
     SudokuVariant.killer => 'Sudoku Killer',
@@ -1643,6 +1651,7 @@ class _EsStrings extends AppStrings {
     SudokuVariant.kropki => 'Sudoku Kropki',
     SudokuVariant.vx => 'Sudoku V/X',
     SudokuVariant.germanWhisper => 'Sudoku Susurro Alemán',
+    SudokuVariant.mixed => 'Sudoku Mixto',
   };
   @override
   String variantDesc(SudokuVariant variant) => switch (variant) {
@@ -1668,6 +1677,7 @@ class _EsStrings extends AppStrings {
       'La V indica suma 5 entre dos casillas; la X indica suma 10',
     SudokuVariant.germanWhisper =>
       'En una línea de susurro, los números adyacentes difieren al menos 5',
+    SudokuVariant.mixed => 'Combina jaulas asesinas, termómetros, flechas y anti-caballo: la dificultad se multiplica',
   };
 
   @override

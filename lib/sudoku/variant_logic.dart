@@ -1,4 +1,4 @@
-/// 高阶变体数独逻辑：约束校验器、唯一解求解器与十三种变体的题目生成。
+/// 高阶变体数独逻辑：约束校验器、唯一解求解器与十四种变体的题目生成。
 ///
 /// 纯 Dart 实现（不依赖 Flutter），便于单元测试与复用。
 library;
@@ -89,6 +89,12 @@ const Map<SudokuVariant, Map<Difficulty, int>> kVariantTargetGivens =
         Difficulty.medium: 20,
         Difficulty.hard: 12,
         Difficulty.expert: 4,
+      },
+      SudokuVariant.mixed: <Difficulty, int>{
+        Difficulty.easy: 18,
+        Difficulty.medium: 10,
+        Difficulty.hard: 5,
+        Difficulty.expert: 0,
       },
     };
 
@@ -764,7 +770,7 @@ List<int> _shuffledCells(SudokuRng rng) {
   return cells;
 }
 
-VariantSpec _generateCageSpec(
+List<Cage> _generateCages(
   Grid solution,
   SudokuRng rng,
   Difficulty difficulty, {
@@ -861,9 +867,18 @@ VariantSpec _generateCageSpec(
     }
     cages.add(Cage(cells: List<int>.unmodifiable(cells), target: target));
   }
+  return List<Cage>.unmodifiable(cages);
+}
+
+VariantSpec _generateCageSpec(
+  Grid solution,
+  SudokuRng rng,
+  Difficulty difficulty, {
+  required bool product,
+}) {
   return VariantSpec(
     variant: product ? SudokuVariant.product : SudokuVariant.killer,
-    cages: List<Cage>.unmodifiable(cages),
+    cages: _generateCages(solution, rng, difficulty, product: product),
   );
 }
 
@@ -911,17 +926,20 @@ Set<int> _cellDigits(Grid solution, List<int> cells) => <int>{
   for (final int idx in cells) solution[idx ~/ kVariantN][idx % kVariantN],
 };
 
-VariantSpec _generateArrowSpec(
+List<Arrow> _generateArrows(
   Grid solution,
   SudokuRng rng,
-  Difficulty difficulty,
-) {
-  final int targetArrows = switch (difficulty) {
-    Difficulty.easy => 7,
-    Difficulty.medium => 9,
-    Difficulty.hard => 11,
-    Difficulty.expert => 13,
-  };
+  Difficulty difficulty, {
+  int? targetOverride,
+}) {
+  final int targetArrows =
+      targetOverride ??
+      switch (difficulty) {
+        Difficulty.easy => 7,
+        Difficulty.medium => 9,
+        Difficulty.hard => 11,
+        Difficulty.expert => 13,
+      };
   final List<int> circles = <int>[
     for (int idx = 0; idx < kVariantCellCount; idx++)
       if (solution[idx ~/ kVariantN][idx % kVariantN] >= 3) idx,
@@ -963,9 +981,17 @@ VariantSpec _generateArrowSpec(
       }
     }
   }
+  return List<Arrow>.unmodifiable(arrows);
+}
+
+VariantSpec _generateArrowSpec(
+  Grid solution,
+  SudokuRng rng,
+  Difficulty difficulty,
+) {
   return VariantSpec(
     variant: SudokuVariant.arrow,
-    arrows: List<Arrow>.unmodifiable(arrows),
+    arrows: _generateArrows(solution, rng, difficulty),
   );
 }
 
@@ -1157,17 +1183,20 @@ List<(int, int)> _allEdges() {
 int _solutionValue(Grid solution, int idx) =>
     solution[idx ~/ kVariantN][idx % kVariantN];
 
-VariantSpec _generateThermoSpec(
+List<Thermo> _generateThermos(
   Grid solution,
   SudokuRng rng,
-  Difficulty difficulty,
-) {
-  final int target = switch (difficulty) {
-    Difficulty.easy => 8,
-    Difficulty.medium => 10,
-    Difficulty.hard => 12,
-    Difficulty.expert => 14,
-  };
+  Difficulty difficulty, {
+  int? targetOverride,
+}) {
+  final int target =
+      targetOverride ??
+      switch (difficulty) {
+        Difficulty.easy => 8,
+        Difficulty.medium => 10,
+        Difficulty.hard => 12,
+        Difficulty.expert => 14,
+      };
   const int maxLen = 5;
   final List<Thermo> thermos = <Thermo>[];
   final Set<String> seen = <String>{};
@@ -1208,9 +1237,17 @@ VariantSpec _generateThermoSpec(
       }
     }
   }
+  return List<Thermo>.unmodifiable(thermos);
+}
+
+VariantSpec _generateThermoSpec(
+  Grid solution,
+  SudokuRng rng,
+  Difficulty difficulty,
+) {
   return VariantSpec(
     variant: SudokuVariant.thermo,
-    thermos: List<Thermo>.unmodifiable(thermos),
+    thermos: _generateThermos(solution, rng, difficulty),
   );
 }
 
@@ -1431,6 +1468,41 @@ VariantPuzzle generateVariantPuzzle(
     case SudokuVariant.germanWhisper:
       solution = generateSolution(GridSize.nine, rng);
       spec = _generateWhisperSpec(solution, rng, difficulty);
+    case SudokuVariant.mixed:
+      // 先求满足无马约束的完整解，再在同一解上叠加杀手笼 / 温度计 / 箭头。
+      solution = _generateConstraintSolution(
+        const VariantSpec(variant: SudokuVariant.mixed),
+        rng,
+        '混合数独',
+      );
+      final int thermoCount = switch (difficulty) {
+        Difficulty.easy => 5,
+        Difficulty.medium => 6,
+        Difficulty.hard => 7,
+        Difficulty.expert => 8,
+      };
+      final int arrowCount = switch (difficulty) {
+        Difficulty.easy => 4,
+        Difficulty.medium => 5,
+        Difficulty.hard => 6,
+        Difficulty.expert => 7,
+      };
+      spec = VariantSpec(
+        variant: SudokuVariant.mixed,
+        cages: _generateCages(solution, rng, difficulty, product: false),
+        thermos: _generateThermos(
+          solution,
+          rng,
+          difficulty,
+          targetOverride: thermoCount,
+        ),
+        arrows: _generateArrows(
+          solution,
+          rng,
+          difficulty,
+          targetOverride: arrowCount,
+        ),
+      );
   }
   final int target = kVariantTargetGivens[variant]![difficulty]!;
   final DigResult dug = _buildVariantPuzzle(solution, spec, target, rng);

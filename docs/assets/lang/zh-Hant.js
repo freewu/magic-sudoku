@@ -1,7 +1,7 @@
 window.MAGIC_SUDOKU_I18N = window.MAGIC_SUDOKU_I18N || {};
 window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
   "metaTitle": "Magic Sudoku · 跨平台離線數獨",
-  "metaDesc": "Magic Sudoku 是一款跨平台離線數獨應用程式，包含 4×4 / 6×6 / 9×9 經典玩法與十三種高階變體，支援五種語言與深淺主題。",
+  "metaDesc": "Magic Sudoku 是一款跨平台離線數獨應用程式，包含 4×4 / 6×6 / 9×9 經典玩法與十四種高階變體，支援五種語言與深淺主題。",
   "brandTagline": "跨平台離線數獨",
   "navFeatures": "特色",
   "navVariants": "高階玩法",
@@ -16,7 +16,7 @@ window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
   "heroBadge": "跨平台 · 離線遊玩 · 無帳號",
   "heroTitleA": "隨時隨地，",
   "heroTitleB": "享受一局好數獨",
-  "heroLead": "從 4×4 入門到經典 9×9，再到十三種高階變體。支援 Windows、Linux、macOS、Android 與 iOS，五種語言與深淺主題，全部離線可用。",
+  "heroLead": "從 4×4 入門到經典 9×9，再到十四種高階變體。支援 Windows、Linux、macOS、Android 與 iOS，五種語言與深淺主題，全部離線可用。",
   "heroPrimary": "下載最新版本",
   "heroSecondary": "查看 GitHub",
   "heroNote": "免費開源 · MIT 授權 · 所有資料僅儲存在本機",
@@ -24,7 +24,7 @@ window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
   "heroPhoneGame": "對局 · 候選數、計時與即時高亮",
   "stats": [
     { "value": "3", "label": "經典宮格" },
-    { "value": "13", "label": "高階變體" },
+    { "value": "14", "label": "高階變體" },
     { "value": "5", "label": "介面語言" },
     { "value": "100%", "label": "離線可玩" }
   ],
@@ -38,7 +38,7 @@ window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
     },
     {
       "title": "四段難度",
-      "desc": "經典宮格與十三種高階變體皆提供簡單、普通、困難、專家四段難度，各自記錄最佳用時。"
+      "desc": "經典宮格與十四種高階變體皆提供簡單、普通、困難、專家四段難度，各自記錄最佳用時。"
     },
     {
       "title": "專注解題工具",
@@ -58,7 +58,7 @@ window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
     }
   ],
   "variantsEyebrow": "高階玩法",
-  "variantsTitle": "十三種變體，各有解法",
+  "variantsTitle": "十四種變體，各有解法",
   "variantsLead": "全部採用固定的 9×9 棋盤，同樣支援候選數、提示、復原與自動存檔，並獨立記錄最佳用時與累計通關數。",
   "variants": [
     { "name": "殺手數獨", "desc": "虛線籠內的數字之和等於籠左上角的目標值" },
@@ -73,7 +73,8 @@ window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
     { "name": "連續數獨", "desc": "上下左右相鄰格子的數字不能相差 1" },
     { "name": "Kropki 數獨", "desc": "白點兩側數字差 1，黑點兩側數字成兩倍關係" },
     { "name": "V/X 數獨", "desc": "V 標記兩側數字和為 5，X 標記兩側數字和為 10" },
-    { "name": "德語耳語數獨", "desc": "耳語線上相鄰格子的數字之差至少為 5" }
+    { "name": "德語耳語數獨", "desc": "耳語線上相鄰格子的數字之差至少為 5" },
+    { "name": "混合數獨", "desc": "同時疊加殺手籠、溫度計、箭頭與無馬規則，推理難度成倍增加" }
   ],
   "screensEyebrow": "行動裝置介面",
   "screensTitle": "真實行動裝置截圖",
@@ -94,7 +95,7 @@ window.MAGIC_SUDOKU_I18N["zh-Hant"] = {
     {
       "key": "advanced",
       "title": "高階變體",
-      "desc": "十三種 9×9 變體玩法，各自記錄最佳用時、累計通關數與未完成對局，隨時繼續挑戰。"
+      "desc": "十四種 9×9 變體玩法，各自記錄最佳用時、累計通關數與未完成對局，隨時繼續挑戰。"
     },
     {
       "key": "ranking",
