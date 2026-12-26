@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_info.dart';
+import '../core/battle_support.dart';
 import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import '../sudoku/sudoku_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/battle_colors.dart';
+import 'widgets/battle_color_picker.dart';
 import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 import 'widgets/segmented_selector.dart';
@@ -60,6 +63,7 @@ class SettingsPage extends StatelessWidget {
         return LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 720 ? 32 : 18;
+            final bool battleSupported = isBattleModeSupported(context);
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
@@ -79,6 +83,10 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: 16),
                       _GameCard(controller: controller),
                       const SizedBox(height: 16),
+                      if (battleSupported) ...<Widget>[
+                        _BattleColorsCard(controller: controller),
+                        const SizedBox(height: 16),
+                      ],
                       _DataCard(
                         onClearBestTimes: () => _clearBestTimes(context),
                         onResetProgress: () => _resetProgress(context),
@@ -321,6 +329,108 @@ class _GameCard extends StatelessWidget {
             subtitle: t.highlightPeersHint,
             value: controller.highlightPeers,
             onChanged: controller.setHighlightPeers,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BattleColorsCard extends StatelessWidget {
+  const _BattleColorsCard({required this.controller});
+
+  final SettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsCard(
+      title: t.battleColorsTitle,
+      icon: Icons.people_alt_outlined,
+      subtitle: t.battleColorsHint,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _BattleColorRow(
+            player: 1,
+            colorValue: controller.battleColor1,
+            onChanged: (int value) =>
+                controller.setBattleColors(value, controller.battleColor2),
+          ),
+          const SizedBox(height: 12),
+          _BattleColorRow(
+            player: 2,
+            colorValue: controller.battleColor2,
+            onChanged: (int value) =>
+                controller.setBattleColors(controller.battleColor1, value),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BattleColorRow extends StatelessWidget {
+  const _BattleColorRow({
+    required this.player,
+    required this.colorValue,
+    required this.onChanged,
+  });
+
+  final int player;
+  final int colorValue;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent = battleColorOf(colorValue);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(13, 11, 13, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceHigh.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.32)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 11,
+                height: 11,
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                t.battlePlayer(player),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  t.battleColorHint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          BattleColorPicker(
+            selected: colorValue,
+            onChanged: onChanged,
+            keyPrefix: 'settings-battle-color-$player',
           ),
         ],
       ),

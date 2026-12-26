@@ -53,6 +53,10 @@ window.MAGIC_SUDOKU_I18N["es"] = {
       "desc": "Interfaz en 简体中文, 繁體中文, English, 日本語 y Español, con paletas completas de modo claro y oscuro."
     },
     {
+      "title": "Duelo local en tableta",
+      "desc": "iPad y tabletas Android permiten duelos locales en pantalla dividida para el modo clásico y las variantes, con tiempo y pasos independientes y colores de acento personalizables."
+    },
+    {
       "title": "Privacidad local",
       "desc": "Los ajustes, el progreso y los mejores tiempos viven en un único archivo JSON en tu dispositivo. Sin cuentas, sin red y sin recopilar datos."
     }

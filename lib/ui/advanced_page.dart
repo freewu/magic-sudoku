@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../core/battle_support.dart';
 import '../l10n/app_i18n.dart';
 import '../state/settings_controller.dart';
 import '../sudoku/sudoku_logic.dart';
 import '../sudoku/variant_data.dart';
 import '../theme/app_theme.dart';
+import 'battle_setup_dialog.dart';
 import 'game_page.dart';
+import 'widgets/battle_entry_button.dart';
 import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 
@@ -49,6 +52,15 @@ class AdvancedPage extends StatelessWidget {
     SudokuVariant.mixed => Icons.layers_rounded,
   };
 
+  Future<void> _openBattle(BuildContext context, SudokuVariant variant) {
+    return openBattleSetup(
+      context: context,
+      controller: controller,
+      size: kVariantSize,
+      variant: variant,
+    );
+  }
+
   void _openGame(BuildContext context, SudokuVariant variant) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -82,7 +94,11 @@ class AdvancedPage extends StatelessWidget {
     _openGame(context, variant);
   }
 
-  Widget _variantColumn(BuildContext context, List<SudokuVariant> variants) {
+  Widget _variantColumn(
+    BuildContext context,
+    List<SudokuVariant> variants, {
+    required bool battleSupported,
+  }) {
     return Column(
       children: <Widget>[
         for (int i = 0; i < variants.length; i++) ...<Widget>[
@@ -93,6 +109,9 @@ class AdvancedPage extends StatelessWidget {
             icon: _iconOf(variants[i]),
             controller: controller,
             onOpen: () => _openGame(context, variants[i]),
+            onBattle: battleSupported
+                ? () => _openBattle(context, variants[i])
+                : null,
             onRestart: () => _restartSaved(context, variants[i]),
           ),
         ],
@@ -109,6 +128,7 @@ class AdvancedPage extends StatelessWidget {
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 720 ? 32 : 18;
             final bool wide = constraints.maxWidth >= 860;
+            final bool battleSupported = isBattleModeSupported(context);
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
@@ -134,7 +154,7 @@ class AdvancedPage extends StatelessWidget {
                                   i += 2
                                 )
                                   SudokuVariant.all[i],
-                              ]),
+                              ], battleSupported: battleSupported),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
@@ -145,7 +165,7 @@ class AdvancedPage extends StatelessWidget {
                                   i += 2
                                 )
                                   SudokuVariant.all[i],
-                              ]),
+                              ], battleSupported: battleSupported),
                             ),
                           ],
                         )
@@ -162,6 +182,10 @@ class AdvancedPage extends StatelessWidget {
                             controller: controller,
                             onOpen: () =>
                                 _openGame(context, SudokuVariant.all[i]),
+                            onBattle: battleSupported
+                                ? () =>
+                                      _openBattle(context, SudokuVariant.all[i])
+                                : null,
                             onRestart: () =>
                                 _restartSaved(context, SudokuVariant.all[i]),
                           ),
@@ -187,6 +211,7 @@ class _VariantCard extends StatelessWidget {
     required this.icon,
     required this.controller,
     required this.onOpen,
+    required this.onBattle,
     required this.onRestart,
   });
 
@@ -195,6 +220,7 @@ class _VariantCard extends StatelessWidget {
   final IconData icon;
   final SettingsController controller;
   final VoidCallback onOpen;
+  final VoidCallback? onBattle;
   final VoidCallback onRestart;
 
   @override
@@ -358,6 +384,14 @@ class _VariantCard extends StatelessWidget {
                     ),
                   ),
                 ),
+              if (onBattle != null) ...<Widget>[
+                const SizedBox(height: 10),
+                BattleEntryButton(
+                  buttonKey: Key('variant-battle-${variant.code}'),
+                  accent: accent,
+                  onTap: onBattle!,
+                ),
+              ],
               const SizedBox(height: 12),
               Text(
                 t.variantDesc(variant),

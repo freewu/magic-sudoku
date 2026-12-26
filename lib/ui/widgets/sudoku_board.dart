@@ -18,6 +18,7 @@ class SudokuBoard extends StatelessWidget {
     this.hintIndex,
     this.highlightSame = true,
     this.highlightPeers = true,
+    this.accent,
   });
 
   final GameState state;
@@ -32,10 +33,14 @@ class SudokuBoard extends StatelessWidget {
   final bool highlightSame;
   final bool highlightPeers;
 
+  /// 可选的强调色（对战模式用于区分玩家）；默认使用主题主色。
+  final Color? accent;
+
   @override
   Widget build(BuildContext context) {
     final GridSize size = state.size;
     final int n = size.size;
+    final Color accentColor = accent ?? AppColors.primary;
     return AspectRatio(
       aspectRatio: 1,
       child: LayoutBuilder(
@@ -78,6 +83,7 @@ class SudokuBoard extends StatelessWidget {
                                   isConflict: conflicts.contains(r * n + c),
                                   isHint: hintIndex == r * n + c,
                                   highlight: _highlightFor(r, c),
+                                  accent: accentColor,
                                   onTap: () => onTapCell(r, c),
                                 ),
                               ),
@@ -157,6 +163,7 @@ class _BoardCell extends StatelessWidget {
     required this.isConflict,
     required this.isHint,
     required this.highlight,
+    required this.accent,
     required this.onTap,
   });
 
@@ -168,19 +175,20 @@ class _BoardCell extends StatelessWidget {
   final bool isConflict;
   final bool isHint;
   final _CellHighlight highlight;
+  final Color accent;
   final VoidCallback onTap;
 
   bool get _isGiven => isGiven(state, r, c);
 
   Color _background(GridSize size) {
     if (isConflict) return AppColors.error.withValues(alpha: 0.18);
-    if (isSelected) return AppColors.primary.withValues(alpha: 0.22);
+    if (isSelected) return accent.withValues(alpha: 0.22);
     if (isHint) return AppColors.tertiary.withValues(alpha: 0.22);
     if (highlight == _CellHighlight.sameDigit) {
       return AppColors.secondary.withValues(alpha: 0.16);
     }
     if (highlight == _CellHighlight.peer) {
-      return AppColors.primary.withValues(alpha: 0.07);
+      return accent.withValues(alpha: 0.07);
     }
     final bool alternate = state.spec?.isJigsaw ?? false
         ? variantRegionIndexOf(state.spec, r * size.size + c).isOdd
@@ -208,7 +216,7 @@ class _BoardCell extends StatelessWidget {
                 ? AppColors.error
                 : _isGiven
                 ? AppColors.textPrimary
-                : AppColors.primary,
+                : accent,
             height: 1,
           ),
         ),
@@ -235,9 +243,7 @@ class _BoardCell extends StatelessWidget {
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           color: _background(size),
-          border: isSelected
-              ? Border.all(color: AppColors.primary, width: 2)
-              : null,
+          border: isSelected ? Border.all(color: accent, width: 2) : null,
         ),
         child: child,
       ),

@@ -53,6 +53,10 @@ window.MAGIC_SUDOKU_I18N["en"] = {
       "desc": "Interface in 简体中文, 繁體中文, English, 日本語 and Español, paired with complete light and dark palettes."
     },
     {
+      "title": "Tablet two-player battle",
+      "desc": "iPad and Android tablets support local split-screen battles for classic and variant sudoku, with independent timers, step counts and custom board accent colors."
+    },
+    {
       "title": "Local-first privacy",
       "desc": "Settings, progress and best times live in a single JSON file on your device. No account, no network, no data collection."
     }

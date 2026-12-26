@@ -56,6 +56,8 @@ class SettingsController extends ChangeNotifier {
   Difficulty get defaultDifficulty => _data.defaultDifficulty;
   bool get highlightSame => _data.highlightSame;
   bool get highlightPeers => _data.highlightPeers;
+  int get battleColor1 => _data.battleColor1;
+  int get battleColor2 => _data.battleColor2;
   bool get welcomed => _data.welcomed;
   bool get allGridsUnlocked => _data.allGridsUnlocked;
 
@@ -95,6 +97,16 @@ class SettingsController extends ChangeNotifier {
   Future<void> setHighlightPeers(bool value) {
     if (value == _data.highlightPeers) return Future<void>.value();
     return _update(_data.copyWith(highlightPeers: value));
+  }
+
+  /// 设置对战双方颜色（ARGB）。
+  Future<void> setBattleColors(int player1, int player2) {
+    if (player1 == _data.battleColor1 && player2 == _data.battleColor2) {
+      return Future<void>.value();
+    }
+    return _update(
+      _data.copyWith(battleColor1: player1, battleColor2: player2),
+    );
   }
 
   /// 标记欢迎引导已展示。

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:magic_sudoku/app.dart';
@@ -9,6 +10,8 @@ import 'package:magic_sudoku/sudoku/sudoku_data.dart';
 import 'package:magic_sudoku/sudoku/sudoku_logic.dart';
 import 'package:magic_sudoku/sudoku/variant_data.dart';
 import 'package:magic_sudoku/theme/app_theme.dart';
+import 'package:magic_sudoku/theme/battle_colors.dart';
+import 'package:magic_sudoku/ui/battle_page.dart';
 import 'package:magic_sudoku/ui/widgets/sudoku_board.dart';
 
 import 'test_helpers.dart';
@@ -896,4 +899,358 @@ void main() {
     expect(find.byKey(const Key('variant-best-killer-easy')), findsOneWidget);
     await disposeApp(tester);
   });
+
+  testWidgets('Android 平板显示对战入口并可打开设置进入对战', (WidgetTester tester) async {
+    await withPlatform(TargetPlatform.android, () async {
+      final MemoryStore store = MemoryStore();
+      final SettingsController controller = testController(
+        store: store,
+        wins: <GridSize, int>{GridSize.four: kUnlockWins},
+      );
+      setLogicalSize(tester, const Size(1024, 768));
+      await pumpApp(tester, controller, size: const Size(1024, 768));
+
+      expect(find.byKey(const Key('grid-battle-4')), findsOneWidget);
+      expect(find.byKey(const Key('grid-battle-6')), findsOneWidget);
+      expect(find.byKey(const Key('grid-battle-9')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('nav-advanced')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('variant-battle-killer')), findsOneWidget);
+      expect(find.byKey(const Key('variant-battle-mixed')), findsOneWidget);
+
+      // 高阶变体打开设置对话框后取消。
+      await tester.tap(find.byKey(const Key('variant-battle-killer')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('battle-setup-dialog')), findsOneWidget);
+      expect(find.text(t.variantName(SudokuVariant.killer)), findsWidgets);
+      await tester.tap(find.byKey(const Key('battle-setup-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('battle-setup-dialog')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('nav-learn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('grid-battle-4')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('battle-setup-dialog')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('battle-setup-difficulty-medium')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('battle-color-1-2')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('battle-color-2-3')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('battle-setup-start')));
+      await tester.pumpAndSettle();
+
+      expect(controller.battleColor1, kBattleColorValues[2]);
+      expect(controller.battleColor2, kBattleColorValues[3]);
+      expect(find.byKey(const Key('battle-pane-1')), findsOneWidget);
+      expect(find.byKey(const Key('battle-pane-2')), findsOneWidget);
+      expect(find.byType(SudokuBoard), findsNWidgets(2));
+      final List<SudokuBoard> boards = tester
+          .widgetList<SudokuBoard>(find.byType(SudokuBoard))
+          .toList();
+      expect(boards[0].accent, battleColorOf(kBattleColorValues[2]));
+      expect(boards[1].accent, battleColorOf(kBattleColorValues[3]));
+
+      // 双方独立计步：玩家 1 填一格后玩家 2 仍为 0。
+      final SudokuBoard board1 = boards[0];
+      final (int r, int c) = _firstEmpty(board1.state.grid);
+      final int digit = board1.state.solution[r][c];
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('battle-pane-1')),
+          matching: find.byKey(Key('cell-$r-$c')),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(Key('battle-p1-digit-$digit')));
+      await tester.pump();
+      expect(
+        textOf(tester, const Key('battle-p1-steps')),
+        '${t.battleStepsLabel} 1',
+      );
+      expect(
+        textOf(tester, const Key('battle-p2-steps')),
+        '${t.battleStepsLabel} 0',
+      );
+
+      // 退出确认后返回入门页。
+      await tester.tap(find.byKey(const Key('battle-back')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('confirm-action')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('battle-pane-1')), findsNothing);
+      expect(find.byKey(const Key('nav-learn')), findsOneWidget);
+      await disposeApp(tester);
+    });
+  });
+
+  testWidgets('手机与桌面平台不显示对战入口', (WidgetTester tester) async {
+    await withPlatform(TargetPlatform.android, () async {
+      final SettingsController controller = testController(
+        wins: <GridSize, int>{GridSize.four: kUnlockWins},
+      );
+      setLogicalSize(tester, const Size(400, 860));
+      await pumpApp(tester, controller, size: const Size(400, 860));
+      expect(find.byKey(const Key('grid-battle-4')), findsNothing);
+      expect(find.byKey(const Key('grid-battle-6')), findsNothing);
+      await tester.tap(find.byKey(const Key('nav-advanced')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('variant-battle-killer')), findsNothing);
+      await disposeApp(tester);
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      setLogicalSize(tester, const Size(1120, 900));
+      await pumpApp(tester, controller, size: const Size(1120, 900));
+      expect(find.byKey(const Key('grid-battle-4')), findsNothing);
+      await tester.tap(find.byKey(const Key('nav-advanced')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('variant-battle-killer')), findsNothing);
+      await disposeApp(tester);
+    });
+  });
+
+  testWidgets('对战页上下分区、双方独立操作并展示平局结果', (WidgetTester tester) async {
+    setLogicalSize(tester, const Size(1024, 768));
+    await tester.binding.setSurfaceSize(const Size(1024, 768));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final SettingsController controller = testController();
+    final Puzzle puzzle = generatePuzzle(
+      Difficulty.easy,
+      size: GridSize.four,
+      seed: 7,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattlePage(
+          controller: controller,
+          size: GridSize.four,
+          difficulty: Difficulty.easy,
+          color1: kBattleColor1Default,
+          color2: kBattleColor2Default,
+          seed: 7,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final Rect pane1 = tester.getRect(find.byKey(const Key('battle-pane-1')));
+    final Rect pane2 = tester.getRect(find.byKey(const Key('battle-pane-2')));
+    expect(pane1.top, lessThan(pane2.top));
+    expect(pane1.bottom, lessThanOrEqualTo(pane2.top));
+    expect(pane1.height, greaterThan(250));
+    expect(pane2.height, greaterThan(250));
+
+    final List<(int, int)> empties = <(int, int)>[];
+    for (int r = 0; r < 4; r++) {
+      for (int c = 0; c < 4; c++) {
+        if (puzzle.puzzle[r][c] == 0) empties.add((r, c));
+      }
+    }
+
+    Future<void> solveCell(int player, int r, int c) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(Key('battle-pane-$player')),
+          matching: find.byKey(Key('cell-$r-$c')),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(
+        find.byKey(Key('battle-p$player-digit-${puzzle.solution[r][c]}')),
+      );
+      await tester.pump();
+    }
+
+    for (final (int r, int c) in empties) {
+      await solveCell(1, r, c);
+    }
+    expect(find.byKey(const Key('battle-p1-done')), findsOneWidget);
+    expect(find.byKey(const Key('battle-result-dialog')), findsNothing);
+    expect(find.byKey(const Key('battle-p2-done')), findsNothing);
+
+    for (final (int r, int c) in empties) {
+      await solveCell(2, r, c);
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('battle-result-dialog')), findsOneWidget);
+    expect(find.text(t.battleResultTitle), findsOneWidget);
+    expect(find.text(t.battleTie), findsOneWidget);
+    expect(find.text(t.battleTieReason), findsOneWidget);
+    expect(
+      find.text(t.battleStatLine(formatTime(0), empties.length)),
+      findsNWidgets(2),
+    );
+
+    // 再来一局：重新生成同一难度的新对战并清空进度。
+    await tester.tap(find.byKey(const Key('battle-result-again')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('battle-result-dialog')), findsNothing);
+    expect(find.byKey(const Key('battle-pane-1')), findsOneWidget);
+    expect(
+      textOf(tester, const Key('battle-p1-steps')),
+      '${t.battleStepsLabel} 0',
+    );
+    expect(
+      textOf(tester, const Key('battle-p2-steps')),
+      '${t.battleStepsLabel} 0',
+    );
+    await disposeApp(tester);
+  });
+
+  testWidgets('设置页可修改双方对战颜色（仅平板显示）', (WidgetTester tester) async {
+    await withPlatform(TargetPlatform.android, () async {
+      final SettingsController controller = testController();
+      setLogicalSize(tester, const Size(1024, 768));
+      await pumpApp(tester, controller, size: const Size(1024, 768));
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      expect(find.text(t.battleColorsTitle), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('settings-battle-color-1-4')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-battle-color-1-4')));
+      await tester.pump();
+      expect(controller.battleColor1, kBattleColorValues[4]);
+
+      await tester.ensureVisible(
+        find.byKey(const Key('settings-battle-color-2-6')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('settings-battle-color-2-6')));
+      await tester.pump();
+      expect(controller.battleColor2, kBattleColorValues[6]);
+      await disposeApp(tester);
+    });
+  });
+  testWidgets('对战双方独立计时，解出后停表', (WidgetTester tester) async {
+    setLogicalSize(tester, const Size(1024, 768));
+    final SettingsController controller = testController();
+    final Puzzle puzzle = generatePuzzle(
+      Difficulty.easy,
+      size: GridSize.four,
+      seed: 9,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BattlePage(
+          controller: controller,
+          size: GridSize.four,
+          difficulty: Difficulty.easy,
+          color1: kBattleColor1Default,
+          color2: kBattleColor2Default,
+          seed: 9,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final String initial1 = textOf(tester, const Key('battle-p1-time'));
+    final String initial2 = textOf(tester, const Key('battle-p2-time'));
+    await tester.pump(const Duration(seconds: 1));
+    final String tick1 = textOf(tester, const Key('battle-p1-time'));
+    final String tick2 = textOf(tester, const Key('battle-p2-time'));
+    expect(tick1, isNot(initial1));
+    expect(tick2, isNot(initial2));
+    expect(tick1, tick2);
+
+    for (int r = 0; r < 4; r++) {
+      for (int c = 0; c < 4; c++) {
+        if (puzzle.puzzle[r][c] != 0) continue;
+        await tester.tap(
+          find.descendant(
+            of: find.byKey(const Key('battle-pane-1')),
+            matching: find.byKey(Key('cell-$r-$c')),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(
+          find.byKey(Key('battle-p1-digit-${puzzle.solution[r][c]}')),
+        );
+        await tester.pump();
+      }
+    }
+    expect(find.byKey(const Key('battle-p1-done')), findsOneWidget);
+    final String frozen1 = textOf(tester, const Key('battle-p1-time'));
+    final String beforeTick2 = textOf(tester, const Key('battle-p2-time'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(textOf(tester, const Key('battle-p1-time')), frozen1);
+    expect(textOf(tester, const Key('battle-p2-time')), isNot(beforeTick2));
+    await disposeApp(tester);
+  });
+
+  testWidgets('对战页在平板横竖屏与 6×6 / 9×9 下无布局溢出', (WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    for (final Size size in <Size>[
+      const Size(600, 960),
+      const Size(960, 600),
+      const Size(800, 1200),
+    ]) {
+      tester.view.physicalSize = size;
+      for (final GridSize gridSize in <GridSize>[GridSize.six, GridSize.nine]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BattlePage(
+              controller: testController(),
+              size: gridSize,
+              difficulty: Difficulty.easy,
+              color1: kBattleColor1Default,
+              color2: kBattleColor2Default,
+              seed: 11,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$gridSize @ $size 存在布局异常',
+        );
+        final Rect pane = tester.getRect(
+          find.byKey(const Key('battle-pane-1')),
+        );
+        final Rect board = tester.getRect(find.byType(SudokuBoard).first);
+        expect(board.left, greaterThanOrEqualTo(pane.left));
+        expect(board.right, lessThanOrEqualTo(pane.right));
+        expect(board.top, greaterThanOrEqualTo(pane.top));
+        expect(board.bottom, lessThanOrEqualTo(pane.bottom));
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+      }
+    }
+  });
+}
+
+(int, int) _firstEmpty(List<List<int>> grid) {
+  for (int r = 0; r < grid.length; r++) {
+    for (int c = 0; c < grid[r].length; c++) {
+      if (grid[r][c] == 0) return (r, c);
+    }
+  }
+  return (0, 0);
+}
+
+Future<void> withPlatform(
+  TargetPlatform platform,
+  Future<void> Function() body,
+) async {
+  debugDefaultTargetPlatformOverride = platform;
+  try {
+    await body();
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+  }
+}
+
+void setLogicalSize(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1.0;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
 }

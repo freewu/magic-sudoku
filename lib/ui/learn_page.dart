@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../core/battle_support.dart';
 import '../l10n/app_i18n.dart';
 import '../state/app_data.dart';
 import '../state/settings_controller.dart';
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
 import '../theme/app_theme.dart';
+import 'battle_setup_dialog.dart';
 import 'game_page.dart';
+import 'widgets/battle_entry_button.dart';
 import 'widgets/confirm_dialog.dart';
 import 'widgets/page_header.dart';
 
@@ -21,6 +24,14 @@ class LearnPage extends StatelessWidget {
     GridSize.six => AppColors.secondary,
     GridSize.nine => AppColors.violet,
   };
+
+  Future<void> _openBattle(BuildContext context, GridSize size) {
+    return openBattleSetup(
+      context: context,
+      controller: controller,
+      size: size,
+    );
+  }
 
   void _openGame(BuildContext context, GridSize size) {
     Navigator.of(context).push(
@@ -78,6 +89,7 @@ class LearnPage extends StatelessWidget {
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 720 ? 32 : 18;
             final bool wide = constraints.maxWidth >= 760;
+            final bool battleSupported = isBattleModeSupported(context);
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
@@ -106,6 +118,9 @@ class LearnPage extends StatelessWidget {
                                     accent: _accentOf(size),
                                     controller: controller,
                                     onOpen: () => _openGame(context, size),
+                                    onBattle: battleSupported
+                                        ? () => _openBattle(context, size)
+                                        : null,
                                     onRestart: () =>
                                         _restartSaved(context, size),
                                     onLocked: () => _showLocked(context, size),
@@ -124,6 +139,9 @@ class LearnPage extends StatelessWidget {
                             accent: _accentOf(size),
                             controller: controller,
                             onOpen: () => _openGame(context, size),
+                            onBattle: battleSupported
+                                ? () => _openBattle(context, size)
+                                : null,
                             onRestart: () => _restartSaved(context, size),
                             onLocked: () => _showLocked(context, size),
                           ),
@@ -184,6 +202,7 @@ class _GridCard extends StatelessWidget {
     required this.accent,
     required this.controller,
     required this.onOpen,
+    required this.onBattle,
     required this.onRestart,
     required this.onLocked,
   });
@@ -192,6 +211,7 @@ class _GridCard extends StatelessWidget {
   final Color accent;
   final SettingsController controller;
   final VoidCallback onOpen;
+  final VoidCallback? onBattle;
   final VoidCallback onRestart;
   final VoidCallback onLocked;
 
@@ -392,6 +412,14 @@ class _GridCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (onBattle != null) ...<Widget>[
+                  const SizedBox(height: 10),
+                  BattleEntryButton(
+                    buttonKey: Key('grid-battle-${size.size}'),
+                    accent: cardAccent,
+                    onTap: onBattle!,
+                  ),
+                ],
                 if (saved != null) ...<Widget>[
                   const SizedBox(height: 10),
                   Container(

@@ -4,6 +4,7 @@ import '../l10n/app_language.dart';
 import '../sudoku/sudoku_data.dart';
 import '../sudoku/sudoku_logic.dart';
 import '../sudoku/variant_data.dart';
+import '../theme/battle_colors.dart';
 
 /// 一条通关记录。
 @immutable
@@ -116,6 +117,8 @@ class AppData {
     required this.variantWins,
     required this.variantBestTimes,
     required this.variantGames,
+    this.battleColor1 = kBattleColor1Default,
+    this.battleColor2 = kBattleColor2Default,
   });
 
   /// 初始数据：未通关、默认设置。
@@ -143,6 +146,12 @@ class AppData {
   final Difficulty defaultDifficulty;
   final bool highlightSame;
   final bool highlightPeers;
+
+  /// 对战模式玩家 1 的颜色（ARGB）。
+  final int battleColor1;
+
+  /// 对战模式玩家 2 的颜色（ARGB）。
+  final int battleColor2;
 
   /// 是否已经看过首次进入的欢迎引导。
   final bool welcomed;
@@ -240,6 +249,8 @@ class AppData {
     Difficulty? defaultDifficulty,
     bool? highlightSame,
     bool? highlightPeers,
+    int? battleColor1,
+    int? battleColor2,
     bool? welcomed,
     bool? allGridsUnlocked,
     Map<GridSize, int>? wins,
@@ -256,6 +267,8 @@ class AppData {
       defaultDifficulty: defaultDifficulty ?? this.defaultDifficulty,
       highlightSame: highlightSame ?? this.highlightSame,
       highlightPeers: highlightPeers ?? this.highlightPeers,
+      battleColor1: battleColor1 ?? this.battleColor1,
+      battleColor2: battleColor2 ?? this.battleColor2,
       welcomed: welcomed ?? this.welcomed,
       allGridsUnlocked: allGridsUnlocked ?? this.allGridsUnlocked,
       wins: wins ?? this.wins,
@@ -442,6 +455,8 @@ class AppData {
       defaultDifficulty: defaultDifficulty,
       highlightSame: highlightSame,
       highlightPeers: highlightPeers,
+      battleColor1: battleColor1,
+      battleColor2: battleColor2,
       welcomed: true,
       allGridsUnlocked: allGridsUnlocked,
     );
@@ -460,6 +475,8 @@ class AppData {
     'defaultDifficulty': defaultDifficulty.code,
     'highlightSame': highlightSame,
     'highlightPeers': highlightPeers,
+    'battleColor1': battleColor1,
+    'battleColor2': battleColor2,
     'welcomed': welcomed,
     'allGridsUnlocked': allGridsUnlocked,
     'wins': <String, Object?>{
@@ -511,6 +528,14 @@ class AppData {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+
+    int parseBattleColor(Object? value, int fallback) {
+      if (value is num && value.isFinite) {
+        final int color = value.toInt();
+        if (color >= 0 && color <= 0xFFFFFFFF) return color;
+      }
+      return fallback;
+    }
 
     final Map<GridSize, int> wins = <GridSize, int>{
       for (final GridSize size in GridSize.all) size: 0,
@@ -618,6 +643,8 @@ class AppData {
       highlightPeers: raw['highlightPeers'] is bool
           ? raw['highlightPeers'] as bool
           : true,
+      battleColor1: parseBattleColor(raw['battleColor1'], kBattleColor1Default),
+      battleColor2: parseBattleColor(raw['battleColor2'], kBattleColor2Default),
       welcomed: raw['welcomed'] == true,
       allGridsUnlocked: raw['allGridsUnlocked'] == true,
       wins: Map<GridSize, int>.unmodifiable(wins),

@@ -108,6 +108,32 @@ abstract class AppStrings {
   String variantName(SudokuVariant variant);
   String variantDesc(SudokuVariant variant);
 
+  // ---- 对战模式 ----
+  String get battleMode;
+  String get battleButton;
+  String get battleSetupTitle;
+  String get battleSetupHint;
+  String get battleDifficulty;
+  String battlePlayer(int player);
+  String get battleColorHint;
+  String get battleColorsTitle;
+  String get battleColorsHint;
+  String get battleStartAction;
+  String get battleLoading;
+  String get battleStepsLabel;
+  String get battleCompletedWaiting;
+  String battleStatLine(String time, int steps);
+  String get battleResultTitle;
+  String battleWinner(String player);
+  String get battleTie;
+  String get battleWinReasonTime;
+  String get battleWinReasonSteps;
+  String get battleTieReason;
+  String get battleAgain;
+  String get battleExitTitle;
+  String get battleExitBody;
+  String get battleExitAction;
+
   // ---- 排行页 ----
   String get rankingTitle;
   String get rankingSubtitle;
@@ -371,6 +397,55 @@ class _ZhHansStrings extends AppStrings {
     SudokuVariant.germanWhisper => '耳语线上相邻格子的数字之差至少为 5',
     SudokuVariant.mixed => '同时叠加杀手笼、温度计、箭头与无马规则，推理难度成倍增加',
   };
+
+  @override
+  String get battleMode => '对战模式';
+  @override
+  String get battleButton => '对战';
+  @override
+  String get battleSetupTitle => '对战设置';
+  @override
+  String get battleSetupHint => '两位玩家在同一台平板上挑战同一道题，独立计时与计步，先完成者更快。';
+  @override
+  String get battleDifficulty => '对战难度';
+  @override
+  String battlePlayer(int player) => '玩家 $player';
+  @override
+  String get battleColorHint => '选择自己棋盘的强调色';
+  @override
+  String get battleColorsTitle => '对战颜色';
+  @override
+  String get battleColorsHint => '设置本地双人对战时玩家 1 与玩家 2 的棋盘强调色';
+  @override
+  String get battleStartAction => '开始对战';
+  @override
+  String get battleLoading => '正在生成对战题目…';
+  @override
+  String get battleStepsLabel => '步骤';
+  @override
+  String get battleCompletedWaiting => '已完成，等待对手';
+  @override
+  String battleStatLine(String time, int steps) => '用时 $time · 步骤 $steps';
+  @override
+  String get battleResultTitle => '对战结束';
+  @override
+  String battleWinner(String player) => '$player 获胜！';
+  @override
+  String get battleTie => '平局！';
+  @override
+  String get battleWinReasonTime => '用时更少';
+  @override
+  String get battleWinReasonSteps => '用时相同，步骤更少';
+  @override
+  String get battleTieReason => '双方用时与步骤完全相同';
+  @override
+  String get battleAgain => '再来一局';
+  @override
+  String get battleExitTitle => '退出对战？';
+  @override
+  String get battleExitBody => '当前对战进度不会保存。';
+  @override
+  String get battleExitAction => '退出';
 
   @override
   String get rankingTitle => '排行';
@@ -683,6 +758,55 @@ class _ZhHantStrings extends AppStrings {
     SudokuVariant.germanWhisper => '耳語線上相鄰格子的數字之差至少為 5',
     SudokuVariant.mixed => '同時疊加殺手籠、溫度計、箭頭與無馬規則，推理難度成倍增加',
   };
+
+  @override
+  String get battleMode => '對戰模式';
+  @override
+  String get battleButton => '對戰';
+  @override
+  String get battleSetupTitle => '對戰設定';
+  @override
+  String get battleSetupHint => '兩位玩家在同一台平板上挑戰同一道題，獨立計時與計步，先完成者更快。';
+  @override
+  String get battleDifficulty => '對戰難度';
+  @override
+  String battlePlayer(int player) => '玩家 $player';
+  @override
+  String get battleColorHint => '選擇自己棋盤的強調色';
+  @override
+  String get battleColorsTitle => '對戰顏色';
+  @override
+  String get battleColorsHint => '設定本地雙人對戰時玩家 1 與玩家 2 的棋盤強調色';
+  @override
+  String get battleStartAction => '開始對戰';
+  @override
+  String get battleLoading => '正在產生對戰題目…';
+  @override
+  String get battleStepsLabel => '步驟';
+  @override
+  String get battleCompletedWaiting => '已完成，等待對手';
+  @override
+  String battleStatLine(String time, int steps) => '用時 $time · 步驟 $steps';
+  @override
+  String get battleResultTitle => '對戰結束';
+  @override
+  String battleWinner(String player) => '$player 獲勝！';
+  @override
+  String get battleTie => '平局！';
+  @override
+  String get battleWinReasonTime => '用時更少';
+  @override
+  String get battleWinReasonSteps => '用時相同，步驟更少';
+  @override
+  String get battleTieReason => '雙方用時與步驟完全相同';
+  @override
+  String get battleAgain => '再來一局';
+  @override
+  String get battleExitTitle => '退出對戰？';
+  @override
+  String get battleExitBody => '目前對戰進度不會儲存。';
+  @override
+  String get battleExitAction => '退出';
 
   @override
   String get rankingTitle => '排行';
@@ -1022,6 +1146,57 @@ class _EnStrings extends AppStrings {
   };
 
   @override
+  String get battleMode => 'Battle Mode';
+  @override
+  String get battleButton => 'Battle';
+  @override
+  String get battleSetupTitle => 'Battle Setup';
+  @override
+  String get battleSetupHint =>
+      'Two players share this tablet and race on the same puzzle with separate timers and step counts.';
+  @override
+  String get battleDifficulty => 'Battle Difficulty';
+  @override
+  String battlePlayer(int player) => 'Player $player';
+  @override
+  String get battleColorHint => 'Pick an accent color for your board';
+  @override
+  String get battleColorsTitle => 'Battle Colors';
+  @override
+  String get battleColorsHint =>
+      'Set the board accent colors for Player 1 and Player 2 in local two-player battles';
+  @override
+  String get battleStartAction => 'Start Battle';
+  @override
+  String get battleLoading => 'Generating battle puzzle…';
+  @override
+  String get battleStepsLabel => 'Steps';
+  @override
+  String get battleCompletedWaiting => 'Finished — waiting for opponent';
+  @override
+  String battleStatLine(String time, int steps) => 'Time $time · $steps steps';
+  @override
+  String get battleResultTitle => 'Battle Over';
+  @override
+  String battleWinner(String player) => '$player wins!';
+  @override
+  String get battleTie => 'Draw!';
+  @override
+  String get battleWinReasonTime => 'Faster time';
+  @override
+  String get battleWinReasonSteps => 'Same time, fewer steps';
+  @override
+  String get battleTieReason => 'Both players have the same time and steps';
+  @override
+  String get battleAgain => 'Play Again';
+  @override
+  String get battleExitTitle => 'Leave battle?';
+  @override
+  String get battleExitBody => 'Current battle progress will not be saved.';
+  @override
+  String get battleExitAction => 'Leave';
+
+  @override
   String get rankingTitle => 'Ranking';
   @override
   String get rankingSubtitle => 'Personal bests and progress on this device';
@@ -1341,6 +1516,55 @@ class _JaStrings extends AppStrings {
     SudokuVariant.germanWhisper => 'ささやきライン上の隣接マスは数字の差が 5 以上です',
     SudokuVariant.mixed => 'キラー籠・温度計・矢印・アンチナイトを同時に適用。推論の難しさが何倍にもなります',
   };
+
+  @override
+  String get battleMode => '対戦モード';
+  @override
+  String get battleButton => '対戦';
+  @override
+  String get battleSetupTitle => '対戦設定';
+  @override
+  String get battleSetupHint => '同じタブレットで同じ問題に挑み、タイムと手数を個別に記録します。';
+  @override
+  String get battleDifficulty => '対戦難易度';
+  @override
+  String battlePlayer(int player) => 'プレイヤー $player';
+  @override
+  String get battleColorHint => '盤面のアクセントカラーを選択';
+  @override
+  String get battleColorsTitle => '対戦カラー';
+  @override
+  String get battleColorsHint => 'ローカル対戦時のプレイヤー1・2の盤面アクセントカラーを設定';
+  @override
+  String get battleStartAction => '対戦開始';
+  @override
+  String get battleLoading => '対戦問題を生成中…';
+  @override
+  String get battleStepsLabel => '手数';
+  @override
+  String get battleCompletedWaiting => '完了・相手を待っています';
+  @override
+  String battleStatLine(String time, int steps) => 'タイム $time · 手数 $steps';
+  @override
+  String get battleResultTitle => '対戦終了';
+  @override
+  String battleWinner(String player) => '$player の勝ち！';
+  @override
+  String get battleTie => '引き分け！';
+  @override
+  String get battleWinReasonTime => 'タイムが短い';
+  @override
+  String get battleWinReasonSteps => 'タイムが同じで手数が少ない';
+  @override
+  String get battleTieReason => '両者のタイムと手数が同じ';
+  @override
+  String get battleAgain => 'もう一度';
+  @override
+  String get battleExitTitle => '対戦を終了しますか？';
+  @override
+  String get battleExitBody => '現在の対戦進行は保存されません。';
+  @override
+  String get battleExitAction => '終了';
 
   @override
   String get rankingTitle => 'ランキング';
@@ -1679,6 +1903,60 @@ class _EsStrings extends AppStrings {
       'En una línea de susurro, los números adyacentes difieren al menos 5',
     SudokuVariant.mixed => 'Combina jaulas asesinas, termómetros, flechas y anti-caballo: la dificultad se multiplica',
   };
+
+  @override
+  String get battleMode => 'Modo batalla';
+  @override
+  String get battleButton => 'Batalla';
+  @override
+  String get battleSetupTitle => 'Ajustes de batalla';
+  @override
+  String get battleSetupHint =>
+      'Dos jugadores comparten esta tableta y compiten con el mismo puzzle, con tiempo y pasos independientes.';
+  @override
+  String get battleDifficulty => 'Dificultad de batalla';
+  @override
+  String battlePlayer(int player) => 'Jugador $player';
+  @override
+  String get battleColorHint => 'Elige un color de acento para tu tablero';
+  @override
+  String get battleColorsTitle => 'Colores de batalla';
+  @override
+  String get battleColorsHint =>
+      'Define los colores de acento del Jugador 1 y el Jugador 2 en las batallas locales';
+  @override
+  String get battleStartAction => 'Iniciar batalla';
+  @override
+  String get battleLoading => 'Generando puzzle de batalla…';
+  @override
+  String get battleStepsLabel => 'Pasos';
+  @override
+  String get battleCompletedWaiting => 'Terminado — esperando al rival';
+  @override
+  String battleStatLine(String time, int steps) =>
+      'Tiempo $time · $steps pasos';
+  @override
+  String get battleResultTitle => 'Fin de la batalla';
+  @override
+  String battleWinner(String player) => '¡Gana $player!';
+  @override
+  String get battleTie => '¡Empate!';
+  @override
+  String get battleWinReasonTime => 'Menos tiempo';
+  @override
+  String get battleWinReasonSteps => 'Mismo tiempo, menos pasos';
+  @override
+  String get battleTieReason =>
+      'Ambos jugadores tienen el mismo tiempo y los mismos pasos';
+  @override
+  String get battleAgain => 'Otra vez';
+  @override
+  String get battleExitTitle => '¿Salir de la batalla?';
+  @override
+  String get battleExitBody =>
+      'El progreso de la batalla actual no se guardará.';
+  @override
+  String get battleExitAction => 'Salir';
 
   @override
   String get rankingTitle => 'Ranking';
