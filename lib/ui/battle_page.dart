@@ -298,27 +298,58 @@ class _BattlePageState extends State<BattlePage> {
         ),
         Divider(height: 1, color: AppColors.outline.withValues(alpha: 0.6)),
         Expanded(
-          child: Column(
-            children: <Widget>[
-              Expanded(
-                child: _BattlePane(
-                  battle: battle,
-                  player: 1,
-                  color: battleColorOf(widget.color1),
-                ),
-              ),
-              Divider(
-                height: 2,
-                color: AppColors.outline.withValues(alpha: 0.7),
-              ),
-              Expanded(
-                child: _BattlePane(
-                  battle: battle,
-                  player: 2,
-                  color: battleColorOf(widget.color2),
-                ),
-              ),
-            ],
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final bool portrait =
+                  constraints.maxHeight >= constraints.maxWidth;
+              final Color dividerColor = AppColors.outline.withValues(
+                alpha: 0.7,
+              );
+              if (portrait) {
+                return Column(
+                  key: const Key('battle-layout-portrait'),
+                  children: <Widget>[
+                    Expanded(
+                      child: _BattlePane(
+                        battle: battle,
+                        player: 1,
+                        color: battleColorOf(widget.color1),
+                        mirrorAxis: Axis.vertical,
+                      ),
+                    ),
+                    Divider(height: 2, color: dividerColor),
+                    Expanded(
+                      child: _BattlePane(
+                        battle: battle,
+                        player: 2,
+                        color: battleColorOf(widget.color2),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                key: const Key('battle-layout-landscape'),
+                children: <Widget>[
+                  Expanded(
+                    child: _BattlePane(
+                      battle: battle,
+                      player: 1,
+                      color: battleColorOf(widget.color1),
+                      mirrorAxis: Axis.horizontal,
+                    ),
+                  ),
+                  VerticalDivider(width: 2, color: dividerColor),
+                  Expanded(
+                    child: _BattlePane(
+                      battle: battle,
+                      player: 2,
+                      color: battleColorOf(widget.color2),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -331,11 +362,13 @@ class _BattlePane extends StatelessWidget {
     required this.battle,
     required this.player,
     required this.color,
+    this.mirrorAxis,
   });
 
   final BattleController battle;
   final int player;
   final Color color;
+  final Axis? mirrorAxis;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +401,7 @@ class _BattlePane extends StatelessWidget {
                     highlightSame: battle.highlightSame,
                     highlightPeers: battle.highlightPeers,
                     accent: color,
+                    mirrorAxis: mirrorAxis,
                     onTapCell: (int r, int c) => battle.select(player, r, c),
                   ),
                 ),
@@ -851,46 +885,54 @@ class _BattleResultDialog extends StatelessWidget {
                 highlighted: outcome.winnerPlayer == 2,
               ),
               const SizedBox(height: 20),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(
-                      key: const Key('battle-result-back'),
-                      onPressed: () =>
-                          Navigator.of(context).pop(_BattleResultAction.back),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.textSecondary,
-                        side: BorderSide(color: AppColors.outline),
-                        minimumSize: const Size.fromHeight(46),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 340),
+                  child: Row(
+                    key: const Key('battle-result-actions'),
+                    children: <Widget>[
+                      Expanded(
+                        child: OutlinedButton(
+                          key: const Key('battle-result-back'),
+                          onPressed: () =>
+                              Navigator.of(context)
+                                  .pop(_BattleResultAction.back),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textSecondary,
+                            side: BorderSide(color: AppColors.outline),
+                            minimumSize: const Size.fromHeight(46),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                          child: Text(t.backLabel),
                         ),
                       ),
-                      child: Text(t.backLabel),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const Key('battle-result-again'),
-                      onPressed: () =>
-                          Navigator.of(context).pop(_BattleResultAction.again),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: accent,
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size.fromHeight(46),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(13),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const Key('battle-result-again'),
+                          onPressed: () =>
+                              Navigator.of(context)
+                                  .pop(_BattleResultAction.again),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: accent,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size.fromHeight(46),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                          ),
+                          icon: const Icon(Icons.replay_rounded, size: 18),
+                          label: Text(
+                            t.battleAgain,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
-                      icon: const Icon(Icons.replay_rounded, size: 18),
-                      label: Text(
-                        t.battleAgain,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ],
           ),

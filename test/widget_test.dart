@@ -808,7 +808,7 @@ void main() {
     await disposeApp(tester);
   });
 
-  testWidgets('棋盘可渲染十四种变体规则叠加层', (WidgetTester tester) async {
+  testWidgets('棋盘可渲染十四种变体规则叠加层（含上下 / 左右镜像）', (WidgetTester tester) async {
     final GameState base = sampleVariantState();
     GameState stateFor(VariantSpec spec) => GameState(
       size: GridSize.nine,
@@ -907,18 +907,54 @@ void main() {
       ),
     ];
     for (final VariantSpec spec in specs) {
+      for (final Axis? mirror in <Axis?>[
+        null,
+        Axis.vertical,
+        Axis.horizontal,
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 420,
+                  height: 420,
+                  child: SudokuBoard(
+                    state: stateFor(spec),
+                    selected: null,
+                    conflicts: const <int>{},
+                    onTapCell: (int r, int c) {},
+                    mirrorAxis: mirror,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets('棋盘上下 / 左右镜像映射位置并保持逻辑点击', (WidgetTester tester) async {
+    final List<(int, int)> taps = <(int, int)>[];
+    final GameState state = createState(samplePuzzle());
+
+    Future<void> pumpBoard(Axis? mirror) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: Center(
               child: SizedBox(
-                width: 420,
-                height: 420,
+                width: 280,
+                height: 280,
                 child: SudokuBoard(
-                  state: stateFor(spec),
+                  state: state,
                   selected: null,
                   conflicts: const <int>{},
-                  onTapCell: (int r, int c) {},
+                  onTapCell: (int r, int c) => taps.add((r, c)),
+                  mirrorAxis: mirror,
                 ),
               ),
             ),
@@ -926,8 +962,27 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(tester.takeException(), isNull);
     }
+
+    await pumpBoard(null);
+    final Rect board = tester.getRect(find.byType(SudokuBoard));
+    final Rect normal00 = tester.getRect(find.byKey(const Key('cell-0-0')));
+    expect(normal00.center.dx, lessThan(board.center.dx));
+    expect(normal00.center.dy, lessThan(board.center.dy));
+
+    await pumpBoard(Axis.vertical);
+    final Rect vertical00 = tester.getRect(find.byKey(const Key('cell-0-0')));
+    expect(vertical00.center.dx, closeTo(normal00.center.dx, 0.1));
+    expect(vertical00.center.dy, greaterThan(board.center.dy));
+    await tester.tap(find.byKey(const Key('cell-0-0')));
+    expect(taps.last, (0, 0));
+
+    await pumpBoard(Axis.horizontal);
+    final Rect horizontal00 = tester.getRect(find.byKey(const Key('cell-0-0')));
+    expect(horizontal00.center.dx, greaterThan(board.center.dx));
+    expect(horizontal00.center.dy, closeTo(normal00.center.dy, 0.1));
+    await tester.tap(find.byKey(const Key('cell-0-0')));
+    expect(taps.last, (0, 0));
   });
 
   testWidgets('空数据排行页正常展示', (WidgetTester tester) async {
@@ -966,6 +1021,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('battle-setup-dialog')), findsOneWidget);
       expect(find.text(t.variantName(SudokuVariant.killer)), findsWidgets);
+      final Rect setupActions = tester.getRect(
+        find.byKey(const Key('battle-setup-actions')),
+      );
+      expect(setupActions.center.dx, closeTo(512, 1));
+      expect(setupActions.width, lessThanOrEqualTo(340.1));
       await tester.tap(find.byKey(const Key('battle-setup-cancel')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('battle-setup-dialog')), findsNothing);
@@ -1054,7 +1114,7 @@ void main() {
     });
   });
 
-  testWidgets('对战页上下分区、双方独立操作并展示平局结果', (WidgetTester tester) async {
+  testWidgets('对战页横屏左右分区、双方独立操作并展示平局结果', (WidgetTester tester) async {
     setLogicalSize(tester, const Size(1024, 768));
     await tester.binding.setSurfaceSize(const Size(1024, 768));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -1079,12 +1139,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
+    expect(find.byKey(const Key('battle-layout-landscape')), findsOneWidget);
     final Rect pane1 = tester.getRect(find.byKey(const Key('battle-pane-1')));
     final Rect pane2 = tester.getRect(find.byKey(const Key('battle-pane-2')));
-    expect(pane1.top, lessThan(pane2.top));
-    expect(pane1.bottom, lessThanOrEqualTo(pane2.top));
-    expect(pane1.height, greaterThan(250));
-    expect(pane2.height, greaterThan(250));
+    expect(pane1.left, lessThan(pane2.left));
+    expect(pane1.right, lessThanOrEqualTo(pane2.left));
+    expect(pane1.width, greaterThan(250));
+    expect(pane2.width, greaterThan(250));
+    final List<SudokuBoard> boards = tester
+        .widgetList<SudokuBoard>(find.byType(SudokuBoard))
+        .toList();
+    expect(boards[0].mirrorAxis, Axis.horizontal);
+    expect(boards[1].mirrorAxis, isNull);
 
     final List<(int, int)> empties = <(int, int)>[];
     for (int r = 0; r < 4; r++) {
@@ -1120,6 +1186,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('battle-result-dialog')), findsOneWidget);
+    final Rect resultActions = tester.getRect(
+      find.byKey(const Key('battle-result-actions')),
+    );
+    expect(resultActions.center.dx, closeTo(512, 1));
+    expect(resultActions.width, lessThanOrEqualTo(340.1));
     expect(find.text(t.battleResultTitle), findsOneWidget);
     expect(find.text(t.battleTie), findsOneWidget);
     expect(find.text(t.battleTieReason), findsOneWidget);
@@ -1255,9 +1326,36 @@ void main() {
           isNull,
           reason: '$gridSize @ $size 存在布局异常',
         );
+        final bool portrait = size.height >= size.width;
+        expect(
+          find.byKey(
+            Key(
+              portrait ? 'battle-layout-portrait' : 'battle-layout-landscape',
+            ),
+          ),
+          findsOneWidget,
+        );
         final Rect pane = tester.getRect(
           find.byKey(const Key('battle-pane-1')),
         );
+        final Rect pane2 = tester.getRect(
+          find.byKey(const Key('battle-pane-2')),
+        );
+        if (portrait) {
+          expect(pane.top, lessThan(pane2.top));
+          expect(pane.bottom, lessThanOrEqualTo(pane2.top));
+        } else {
+          expect(pane.left, lessThan(pane2.left));
+          expect(pane.right, lessThanOrEqualTo(pane2.left));
+        }
+        final List<SudokuBoard> boards = tester
+            .widgetList<SudokuBoard>(find.byType(SudokuBoard))
+            .toList();
+        expect(
+          boards.first.mirrorAxis,
+          portrait ? Axis.vertical : Axis.horizontal,
+        );
+        expect(boards.last.mirrorAxis, isNull);
         final Rect board = tester.getRect(find.byType(SudokuBoard).first);
         expect(board.left, greaterThanOrEqualTo(pane.left));
         expect(board.right, lessThanOrEqualTo(pane.right));

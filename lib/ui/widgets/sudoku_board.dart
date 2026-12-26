@@ -19,6 +19,7 @@ class SudokuBoard extends StatelessWidget {
     this.highlightSame = true,
     this.highlightPeers = true,
     this.accent,
+    this.mirrorAxis,
   });
 
   final GameState state;
@@ -36,11 +37,19 @@ class SudokuBoard extends StatelessWidget {
   /// 可选的强调色（对战模式用于区分玩家）；默认使用主题主色。
   final Color? accent;
 
+  /// 可选的镜像轴：[Axis.vertical] 为上下镜像（行逆序），
+  /// [Axis.horizontal] 为左右镜像（列逆序）；文字保持正向可读。
+  final Axis? mirrorAxis;
+
   @override
   Widget build(BuildContext context) {
     final GridSize size = state.size;
     final int n = size.size;
     final Color accentColor = accent ?? AppColors.primary;
+    int logicalRow(int displayRow) =>
+        mirrorAxis == Axis.vertical ? n - 1 - displayRow : displayRow;
+    int logicalCol(int displayCol) =>
+        mirrorAxis == Axis.horizontal ? n - 1 - displayCol : displayCol;
     return AspectRatio(
       aspectRatio: 1,
       child: LayoutBuilder(
@@ -68,23 +77,44 @@ class SudokuBoard extends StatelessWidget {
               children: <Widget>[
                 Column(
                   children: <Widget>[
-                    for (int r = 0; r < n; r++)
+                    for (int displayRow = 0; displayRow < n; displayRow++)
                       Expanded(
                         child: Row(
                           children: <Widget>[
-                            for (int c = 0; c < n; c++)
+                            for (
+                              int displayCol = 0;
+                              displayCol < n;
+                              displayCol++
+                            )
                               Expanded(
                                 child: _BoardCell(
                                   state: state,
-                                  r: r,
-                                  c: c,
+                                  r: logicalRow(displayRow),
+                                  c: logicalCol(displayCol),
                                   cellSize: cellSize,
-                                  isSelected: selected == (r, c),
-                                  isConflict: conflicts.contains(r * n + c),
-                                  isHint: hintIndex == r * n + c,
-                                  highlight: _highlightFor(r, c),
+                                  isSelected:
+                                      selected ==
+                                      (
+                                        logicalRow(displayRow),
+                                        logicalCol(displayCol),
+                                      ),
+                                  isConflict: conflicts.contains(
+                                    logicalRow(displayRow) * n +
+                                        logicalCol(displayCol),
+                                  ),
+                                  isHint:
+                                      hintIndex ==
+                                      logicalRow(displayRow) * n +
+                                          logicalCol(displayCol),
+                                  highlight: _highlightFor(
+                                    logicalRow(displayRow),
+                                    logicalCol(displayCol),
+                                  ),
                                   accent: accentColor,
-                                  onTap: () => onTapCell(r, c),
+                                  onTap: () => onTapCell(
+                                    logicalRow(displayRow),
+                                    logicalCol(displayCol),
+                                  ),
                                 ),
                               ),
                           ],
@@ -112,6 +142,7 @@ class SudokuBoard extends StatelessWidget {
                         n: n,
                         cellSize: cellSize,
                         palette: AppColors.active,
+                        mirrorAxis: mirrorAxis,
                       ),
                       child: const SizedBox.expand(),
                     ),
@@ -357,12 +388,19 @@ class _VariantOverlayPainter extends CustomPainter {
     required this.n,
     required this.cellSize,
     required this.palette,
+    this.mirrorAxis,
   });
 
   final VariantSpec spec;
   final int n;
   final double cellSize;
   final AppPalette palette;
+  final Axis? mirrorAxis;
+
+  int _displayRow(int r) => mirrorAxis == Axis.vertical ? n - 1 - r : r;
+  int _displayCol(int c) => mirrorAxis == Axis.horizontal ? n - 1 - c : c;
+  int _logicalRow(int dr) => mirrorAxis == Axis.vertical ? n - 1 - dr : dr;
+  int _logicalCol(int dc) => mirrorAxis == Axis.horizontal ? n - 1 - dc : dc;
 
   @override
   void paint(Canvas canvas, Size canvasSize) {
@@ -522,22 +560,23 @@ class _VariantOverlayPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
     void drawEdge(Offset a, Offset b) => canvas.drawLine(a, b, paint);
-    for (int r = 0; r < n; r++) {
-      for (int c = 0; c < n; c++) {
-        final int idx = r * n + c;
-        final int reg = regionOf[idx];
-        final double x = c * cellSize;
-        final double y = r * cellSize;
-        if (r == 0 || regionOf[idx - n] != reg) {
+    for (int dr = 0; dr < n; dr++) {
+      for (int dc = 0; dc < n; dc++) {
+        final int r = _logicalRow(dr);
+        final int c = _logicalCol(dc);
+        final int reg = regionOf[r * n + c];
+        final double x = dc * cellSize;
+        final double y = dr * cellSize;
+        if (dr == 0 || regionOf[_logicalRow(dr - 1) * n + c] != reg) {
           drawEdge(Offset(x, y), Offset(x + cellSize, y));
         }
-        if (r == n - 1 || regionOf[idx + n] != reg) {
+        if (dr == n - 1 || regionOf[_logicalRow(dr + 1) * n + c] != reg) {
           drawEdge(Offset(x, y + cellSize), Offset(x + cellSize, y + cellSize));
         }
-        if (c == 0 || regionOf[idx - 1] != reg) {
+        if (dc == 0 || regionOf[r * n + _logicalCol(dc - 1)] != reg) {
           drawEdge(Offset(x, y), Offset(x, y + cellSize));
         }
-        if (c == n - 1 || regionOf[idx + 1] != reg) {
+        if (dc == n - 1 || regionOf[r * n + _logicalCol(dc + 1)] != reg) {
           drawEdge(Offset(x + cellSize, y), Offset(x + cellSize, y + cellSize));
         }
       }
@@ -559,54 +598,63 @@ class _VariantOverlayPainter extends CustomPainter {
     final double dash = math.max(3.0, cellSize * 0.14);
     final double gap = math.max(2.0, cellSize * 0.09);
     for (int i = 0; i < spec.cages.length; i++) {
-      for (final int cell in spec.cages[i].cells) {
-        final int r = cell ~/ n;
-        final int c = cell % n;
-        final double x = c * cellSize;
-        final double y = r * cellSize;
-        final bool openTop = r == 0 || cageOf[(r - 1) * n + c] != i;
-        final bool openBottom = r == n - 1 || cageOf[(r + 1) * n + c] != i;
-        final bool openLeft = c == 0 || cageOf[r * n + c - 1] != i;
-        final bool openRight = c == n - 1 || cageOf[r * n + c + 1] != i;
-        if (openTop) {
-          _dashedLine(
-            canvas,
-            Offset(x, y),
-            Offset(x + cellSize, y),
-            stroke,
-            dash,
-            gap,
-          );
-        }
-        if (openBottom) {
-          _dashedLine(
-            canvas,
-            Offset(x, y + cellSize),
-            Offset(x + cellSize, y + cellSize),
-            stroke,
-            dash,
-            gap,
-          );
-        }
-        if (openLeft) {
-          _dashedLine(
-            canvas,
-            Offset(x, y),
-            Offset(x, y + cellSize),
-            stroke,
-            dash,
-            gap,
-          );
-        }
-        if (openRight) {
-          _dashedLine(
-            canvas,
-            Offset(x + cellSize, y),
-            Offset(x + cellSize, y + cellSize),
-            stroke,
-            dash,
-            gap,
-          );
+      final Set<int> cells = spec.cages[i].cells.toSet();
+      for (int dr = 0; dr < n; dr++) {
+        for (int dc = 0; dc < n; dc++) {
+          final int r = _logicalRow(dr);
+          final int c = _logicalCol(dc);
+          final int cell = r * n + c;
+          if (!cells.contains(cell)) continue;
+          final double x = dc * cellSize;
+          final double y = dr * cellSize;
+          final bool openTop =
+              dr == 0 || !cells.contains(_logicalRow(dr - 1) * n + c);
+          final bool openBottom =
+              dr == n - 1 || !cells.contains(_logicalRow(dr + 1) * n + c);
+          final bool openLeft =
+              dc == 0 || !cells.contains(r * n + _logicalCol(dc - 1));
+          final bool openRight =
+              dc == n - 1 || !cells.contains(r * n + _logicalCol(dc + 1));
+          if (openTop) {
+            _dashedLine(
+              canvas,
+              Offset(x, y),
+              Offset(x + cellSize, y),
+              stroke,
+              dash,
+              gap,
+            );
+          }
+          if (openBottom) {
+            _dashedLine(
+              canvas,
+              Offset(x, y + cellSize),
+              Offset(x + cellSize, y + cellSize),
+              stroke,
+              dash,
+              gap,
+            );
+          }
+          if (openLeft) {
+            _dashedLine(
+              canvas,
+              Offset(x, y),
+              Offset(x, y + cellSize),
+              stroke,
+              dash,
+              gap,
+            );
+          }
+          if (openRight) {
+            _dashedLine(
+              canvas,
+              Offset(x + cellSize, y),
+              Offset(x + cellSize, y + cellSize),
+              stroke,
+              dash,
+              gap,
+            );
+          }
         }
       }
       final int anchor = spec.cages[i].cells.reduce(math.min);
@@ -614,9 +662,10 @@ class _VariantOverlayPainter extends CustomPainter {
       _paintCornerLabel(
         canvas,
         label,
-        row: anchor ~/ n,
-        col: anchor % n,
-        alignRight: false,
+        row: _displayRow(anchor ~/ n),
+        col: _displayCol(anchor % n),
+        alignRight: mirrorAxis == Axis.horizontal,
+        alignBottom: mirrorAxis == Axis.vertical,
         color: palette.textSecondary,
         bold: true,
       );
@@ -668,15 +717,18 @@ class _VariantOverlayPainter extends CustomPainter {
   }
 
   void _paintSandwich(Canvas canvas) {
+    final bool mirrorH = mirrorAxis == Axis.horizontal;
+    final bool mirrorV = mirrorAxis == Axis.vertical;
     for (int r = 0; r < n; r++) {
       final int? clue = spec.rowClue(r);
       if (clue == null) continue;
       _paintCornerLabel(
         canvas,
         '$clue',
-        row: r,
-        col: 0,
-        alignRight: false,
+        row: _displayRow(r),
+        col: mirrorH ? n - 1 : 0,
+        alignRight: mirrorH,
+        alignBottom: mirrorV,
         color: palette.warning,
         bold: true,
         badge: true,
@@ -688,9 +740,10 @@ class _VariantOverlayPainter extends CustomPainter {
       _paintCornerLabel(
         canvas,
         '$clue',
-        row: 0,
-        col: c,
-        alignRight: true,
+        row: mirrorV ? n - 1 : 0,
+        col: _displayCol(c),
+        alignRight: !mirrorH,
+        alignBottom: mirrorV,
         color: palette.warning,
         bold: true,
         badge: true,
@@ -699,8 +752,8 @@ class _VariantOverlayPainter extends CustomPainter {
   }
 
   Offset _cellCenter(int cell) {
-    final int r = cell ~/ n;
-    final int c = cell % n;
+    final int r = _displayRow(cell ~/ n);
+    final int c = _displayCol(cell % n);
     return Offset((c + 0.5) * cellSize, (r + 0.5) * cellSize);
   }
 
@@ -711,6 +764,7 @@ class _VariantOverlayPainter extends CustomPainter {
     required int col,
     required bool alignRight,
     required Color color,
+    bool alignBottom = false,
     bool bold = false,
     bool badge = false,
   }) {
@@ -734,7 +788,9 @@ class _VariantOverlayPainter extends CustomPainter {
     final double left = alignRight
         ? x + cellSize - painter.width - pad
         : x + pad;
-    final double top = y + pad;
+    final double top = alignBottom
+        ? y + cellSize - painter.height - pad
+        : y + pad;
     if (badge) {
       final RRect background = RRect.fromRectAndRadius(
         Rect.fromLTWH(
@@ -778,6 +834,7 @@ class _VariantOverlayPainter extends CustomPainter {
     return oldDelegate.spec != spec ||
         oldDelegate.n != n ||
         oldDelegate.cellSize != cellSize ||
+        oldDelegate.mirrorAxis != mirrorAxis ||
         !identical(oldDelegate.palette, palette);
   }
 }

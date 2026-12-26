@@ -244,55 +244,63 @@ class _BattleSetupDialogState extends State<_BattleSetupDialog> {
                   onChanged: (int value) => setState(() => _color2 = value),
                 ),
                 const SizedBox(height: 20),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: OutlinedButton(
-                        key: const Key('battle-setup-cancel'),
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textSecondary,
-                          side: BorderSide(color: AppColors.outline),
-                          minimumSize: const Size.fromHeight(46),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                        ),
-                        child: Text(t.cancelLabel),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton.icon(
-                        key: const Key('battle-setup-start'),
-                        onPressed: () {
-                          Navigator.of(context).pop(
-                            BattleSetupResult(
-                              difficulty: _difficulty,
-                              color1: _color1,
-                              color2: _color2,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 340),
+                    child: Row(
+                      key: const Key('battle-setup-actions'),
+                      children: <Widget>[
+                        Expanded(
+                          child: OutlinedButton(
+                            key: const Key('battle-setup-cancel'),
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.textSecondary,
+                              side: BorderSide(color: AppColors.outline),
+                              minimumSize: const Size.fromHeight(46),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
                             ),
-                          );
-                        },
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.onPrimary,
-                          minimumSize: const Size.fromHeight(46),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(13),
+                            child: Text(t.cancelLabel),
                           ),
                         ),
-                        icon: const Icon(
-                          Icons.sports_esports_rounded,
-                          size: 18,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton.icon(
+                            key: const Key('battle-setup-start'),
+                            onPressed: () {
+                              Navigator.of(context).pop(
+                                BattleSetupResult(
+                                  difficulty: _difficulty,
+                                  color1: _color1,
+                                  color2: _color2,
+                                ),
+                              );
+                            },
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: AppColors.onPrimary,
+                              minimumSize: const Size.fromHeight(46),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.sports_esports_rounded,
+                              size: 18,
+                            ),
+                            label: Text(
+                              t.battleStartAction,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ),
-                        label: Text(
-                          t.battleStartAction,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),

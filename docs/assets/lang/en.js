@@ -54,7 +54,7 @@ window.MAGIC_SUDOKU_I18N["en"] = {
     },
     {
       "title": "Tablet two-player battle",
-      "desc": "iPad and Android tablets support local split-screen battles for classic and variant sudoku, with independent timers, step counts and custom board accent colors."
+      "desc": "iPad and Android tablets support local split-screen battles for classic and variant sudoku, with mirrored boards that adapt to portrait (top/bottom) or landscape (left/right), independent timers, step counts and custom board accent colors."
     },
     {
       "title": "Local-first privacy",
