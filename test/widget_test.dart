@@ -1155,17 +1155,29 @@ void main() {
         .toList();
     expect(boards[0].mirrorAxis, isNull);
     expect(boards[1].mirrorAxis, isNull);
+    final Finder p1Rotated = find.byKey(const Key('battle-p1-rotated'));
+    expect(tester.widget<RotatedBox>(p1Rotated).quarterTurns, 2);
     expect(
-      tester
-          .widget<RotatedBox>(
-            find.descendant(
-              of: find.byKey(const Key('battle-pane-1')),
-              matching: find.byType(RotatedBox),
-            ),
-          )
-          .quarterTurns,
-      2,
+      find.descendant(
+        of: p1Rotated,
+        matching: find.byKey(const Key('battle-pane-1')),
+      ),
+      findsOneWidget,
     );
+    for (final String key in <String>[
+      'battle-p1-time',
+      'battle-p1-steps',
+      'battle-p1-digit-1',
+      'battle-p1-notes',
+      'battle-p1-erase',
+      'battle-p1-undo',
+    ]) {
+      expect(
+        find.descendant(of: p1Rotated, matching: find.byKey(Key(key))),
+        findsOneWidget,
+        reason: '$key 应随玩家一区域一起旋转',
+      );
+    }
     expect(
       find.descendant(
         of: find.byKey(const Key('battle-pane-2')),
@@ -1409,12 +1421,7 @@ void main() {
         expect(boards.last.mirrorAxis, isNull);
         expect(
           tester
-              .widget<RotatedBox>(
-                find.descendant(
-                  of: find.byKey(const Key('battle-pane-1')),
-                  matching: find.byType(RotatedBox),
-                ),
-              )
+              .widget<RotatedBox>(find.byKey(const Key('battle-p1-rotated')))
               .quarterTurns,
           2,
         );
