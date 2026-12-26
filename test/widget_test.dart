@@ -1153,8 +1153,54 @@ void main() {
     final List<SudokuBoard> boards = tester
         .widgetList<SudokuBoard>(find.byType(SudokuBoard))
         .toList();
-    expect(boards[0].mirrorAxis, Axis.horizontal);
-    expect(boards[1].mirrorAxis, Axis.horizontal);
+    expect(boards[0].mirrorAxis, isNull);
+    expect(boards[1].mirrorAxis, isNull);
+    expect(
+      tester
+          .widget<RotatedBox>(
+            find.descendant(
+              of: find.byKey(const Key('battle-pane-1')),
+              matching: find.byType(RotatedBox),
+            ),
+          )
+          .quarterTurns,
+      2,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('battle-pane-2')),
+        matching: find.byType(RotatedBox),
+      ),
+      findsNothing,
+    );
+    final Rect board1 = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('battle-pane-1')),
+        matching: find.byType(SudokuBoard),
+      ),
+    );
+    final Rect cell00P1 = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('battle-pane-1')),
+        matching: find.byKey(const Key('cell-0-0')),
+      ),
+    );
+    expect(cell00P1.center.dx, greaterThan(board1.center.dx));
+    expect(cell00P1.center.dy, greaterThan(board1.center.dy));
+    final Rect board2 = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('battle-pane-2')),
+        matching: find.byType(SudokuBoard),
+      ),
+    );
+    final Rect cell00P2 = tester.getRect(
+      find.descendant(
+        of: find.byKey(const Key('battle-pane-2')),
+        matching: find.byKey(const Key('cell-0-0')),
+      ),
+    );
+    expect(cell00P2.center.dx, lessThan(board2.center.dx));
+    expect(cell00P2.center.dy, lessThan(board2.center.dy));
 
     final List<(int, int)> empties = <(int, int)>[];
     for (int r = 0; r < 4; r++) {
@@ -1359,9 +1405,26 @@ void main() {
         final List<SudokuBoard> boards = tester
             .widgetList<SudokuBoard>(find.byType(SudokuBoard))
             .toList();
-        final Axis expectedMirror = portrait ? Axis.vertical : Axis.horizontal;
-        expect(boards.first.mirrorAxis, expectedMirror);
-        expect(boards.last.mirrorAxis, expectedMirror);
+        expect(boards.first.mirrorAxis, isNull);
+        expect(boards.last.mirrorAxis, isNull);
+        expect(
+          tester
+              .widget<RotatedBox>(
+                find.descendant(
+                  of: find.byKey(const Key('battle-pane-1')),
+                  matching: find.byType(RotatedBox),
+                ),
+              )
+              .quarterTurns,
+          2,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('battle-pane-2')),
+            matching: find.byType(RotatedBox),
+          ),
+          findsNothing,
+        );
         final Rect board = tester.getRect(find.byType(SudokuBoard).first);
         expect(board.left, greaterThanOrEqualTo(pane.left));
         expect(board.right, lessThanOrEqualTo(pane.right));

@@ -314,7 +314,6 @@ class _BattlePageState extends State<BattlePage> {
                         battle: battle,
                         player: 1,
                         color: battleColorOf(widget.color1),
-                        mirrorAxis: Axis.vertical,
                       ),
                     ),
                     Divider(height: 2, color: dividerColor),
@@ -323,7 +322,6 @@ class _BattlePageState extends State<BattlePage> {
                         battle: battle,
                         player: 2,
                         color: battleColorOf(widget.color2),
-                        mirrorAxis: Axis.vertical,
                       ),
                     ),
                   ],
@@ -337,7 +335,6 @@ class _BattlePageState extends State<BattlePage> {
                       battle: battle,
                       player: 1,
                       color: battleColorOf(widget.color1),
-                      mirrorAxis: Axis.horizontal,
                     ),
                   ),
                   VerticalDivider(width: 2, color: dividerColor),
@@ -346,7 +343,6 @@ class _BattlePageState extends State<BattlePage> {
                       battle: battle,
                       player: 2,
                       color: battleColorOf(widget.color2),
-                      mirrorAxis: Axis.horizontal,
                     ),
                   ),
                 ],
@@ -364,13 +360,11 @@ class _BattlePane extends StatelessWidget {
     required this.battle,
     required this.player,
     required this.color,
-    this.mirrorAxis,
   });
 
   final BattleController battle;
   final int player;
   final Color color;
-  final Axis? mirrorAxis;
 
   @override
   Widget build(BuildContext context) {
@@ -396,16 +390,31 @@ class _BattlePane extends StatelessWidget {
                 SizedBox(
                   width: boardSide,
                   height: boardSide,
-                  child: SudokuBoard(
-                    state: side.state,
-                    selected: side.selected,
-                    conflicts: battle.conflictsOf(player),
-                    highlightSame: battle.highlightSame,
-                    highlightPeers: battle.highlightPeers,
-                    accent: color,
-                    mirrorAxis: mirrorAxis,
-                    onTapCell: (int r, int c) => battle.select(player, r, c),
-                  ),
+                  child: player == 1
+                      ? RotatedBox(
+                          key: const Key('battle-p1-board-rotated'),
+                          quarterTurns: 2,
+                          child: SudokuBoard(
+                            state: side.state,
+                            selected: side.selected,
+                            conflicts: battle.conflictsOf(player),
+                            highlightSame: battle.highlightSame,
+                            highlightPeers: battle.highlightPeers,
+                            accent: color,
+                            onTapCell: (int r, int c) =>
+                                battle.select(player, r, c),
+                          ),
+                        )
+                      : SudokuBoard(
+                          state: side.state,
+                          selected: side.selected,
+                          conflicts: battle.conflictsOf(player),
+                          highlightSame: battle.highlightSame,
+                          highlightPeers: battle.highlightPeers,
+                          accent: color,
+                          onTapCell: (int r, int c) =>
+                              battle.select(player, r, c),
+                        ),
                 ),
                 SizedBox(width: gap),
                 Expanded(
