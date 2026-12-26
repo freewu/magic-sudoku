@@ -128,7 +128,8 @@ class AdvancedPage extends StatelessWidget {
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 720 ? 32 : 18;
             final bool wide = constraints.maxWidth >= 860;
-            final bool battleSupported = isBattleModeSupported(context);
+            final bool battleSupported =
+                controller.battleDebugMode || isBattleModeSupported(context);
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(

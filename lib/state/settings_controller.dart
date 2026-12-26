@@ -48,6 +48,7 @@ class SettingsController extends ChangeNotifier {
 
   final SettingsStore? store;
   AppData _data;
+  bool _battleDebugMode = false;
 
   AppData get data => _data;
 
@@ -60,6 +61,15 @@ class SettingsController extends ChangeNotifier {
   int get battleColor2 => _data.battleColor2;
   bool get welcomed => _data.welcomed;
   bool get allGridsUnlocked => _data.allGridsUnlocked;
+
+  /// 调试用：三击版本号后临时解除对战模式的平台与屏幕尺寸限制（不写入存档）。
+  bool get battleDebugMode => _battleDebugMode;
+
+  void activateBattleDebugMode() {
+    if (_battleDebugMode) return;
+    _battleDebugMode = true;
+    notifyListeners();
+  }
 
   int winsOf(GridSize size) => _data.winsOf(size);
   bool isUnlocked(GridSize size) => _data.isUnlocked(size);

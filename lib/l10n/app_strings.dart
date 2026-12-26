@@ -133,6 +133,7 @@ abstract class AppStrings {
   String get battleExitTitle;
   String get battleExitBody;
   String get battleExitAction;
+  String get battleDebugEnabled;
 
   // ---- 排行页 ----
   String get rankingTitle;
@@ -446,6 +447,8 @@ class _ZhHansStrings extends AppStrings {
   String get battleExitBody => '当前对战进度不会保存。';
   @override
   String get battleExitAction => '退出';
+  @override
+  String get battleDebugEnabled => '已激活对战调试模式';
 
   @override
   String get rankingTitle => '排行';
@@ -807,6 +810,8 @@ class _ZhHantStrings extends AppStrings {
   String get battleExitBody => '目前對戰進度不會儲存。';
   @override
   String get battleExitAction => '退出';
+  @override
+  String get battleDebugEnabled => '已啟用對戰偵錯模式';
 
   @override
   String get rankingTitle => '排行';
@@ -1195,6 +1200,8 @@ class _EnStrings extends AppStrings {
   String get battleExitBody => 'Current battle progress will not be saved.';
   @override
   String get battleExitAction => 'Leave';
+  @override
+  String get battleDebugEnabled => 'Battle debug mode enabled';
 
   @override
   String get rankingTitle => 'Ranking';
@@ -1565,6 +1572,8 @@ class _JaStrings extends AppStrings {
   String get battleExitBody => '現在の対戦進行は保存されません。';
   @override
   String get battleExitAction => '終了';
+  @override
+  String get battleDebugEnabled => '対戦デバッグモードを有効にしました';
 
   @override
   String get rankingTitle => 'ランキング';
@@ -1957,6 +1966,8 @@ class _EsStrings extends AppStrings {
       'El progreso de la batalla actual no se guardará.';
   @override
   String get battleExitAction => 'Salir';
+  @override
+  String get battleDebugEnabled => 'Modo de depuración de batalla activado';
 
   @override
   String get rankingTitle => 'Ranking';

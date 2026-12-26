@@ -89,7 +89,8 @@ class LearnPage extends StatelessWidget {
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 720 ? 32 : 18;
             final bool wide = constraints.maxWidth >= 760;
-            final bool battleSupported = isBattleModeSupported(context);
+            final bool battleSupported =
+                controller.battleDebugMode || isBattleModeSupported(context);
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(horizontal, 28, horizontal, 28),
               child: Center(
@@ -484,6 +485,14 @@ class _GridCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onBattle != null && controller.battleDebugMode) ...<Widget>[
+                  const SizedBox(height: 10),
+                  BattleEntryButton(
+                    buttonKey: Key('grid-battle-${size.size}'),
+                    accent: cardAccent,
+                    onTap: onBattle!,
+                  ),
+                ],
               ],
             ],
           ),

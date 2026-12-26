@@ -207,7 +207,49 @@ void main() {
     await tester.tap(find.byKey(const Key('unlock-code-cancel')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('unlock-code-dialog')), findsNothing);
+    expect(controller.battleDebugMode, isTrue);
     await disposeApp(tester);
+  });
+
+  testWidgets('三击版本号激活对战调试模式，桌面端可进入对战', (WidgetTester tester) async {
+    await withPlatform(TargetPlatform.windows, () async {
+      final SettingsController controller = testController();
+      setLogicalSize(tester, const Size(1120, 900));
+      await pumpApp(tester, controller, size: const Size(1120, 900));
+      expect(find.byKey(const Key('grid-battle-4')), findsNothing);
+      expect(find.byKey(const Key('grid-battle-6')), findsNothing);
+
+      final Finder trigger = find.byKey(const Key('sidebar-version-trigger'));
+      await tester.tap(trigger);
+      await tester.tap(trigger);
+      await tester.tap(trigger);
+      await tester.pumpAndSettle();
+      expect(controller.battleDebugMode, isTrue);
+      expect(find.byKey(const Key('unlock-code-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('unlock-code-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text(t.battleDebugEnabled), findsOneWidget);
+
+      expect(find.byKey(const Key('grid-battle-4')), findsOneWidget);
+      expect(find.byKey(const Key('grid-battle-6')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('nav-advanced')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('variant-battle-killer')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('nav-settings')));
+      await tester.pumpAndSettle();
+      expect(find.text(t.battleColorsTitle), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('nav-learn')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('grid-battle-4')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('battle-setup-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('battle-setup-start')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('battle-pane-1')), findsOneWidget);
+      expect(find.byKey(const Key('battle-pane-2')), findsOneWidget);
+      await disposeApp(tester);
+    });
   });
 
   testWidgets('对局页：填数 / 候选 / 擦除 / 撤销 / 提示 / 冲突 / 重开 / 新游戏', (

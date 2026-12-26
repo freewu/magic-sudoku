@@ -161,7 +161,7 @@ class _SideNav extends StatelessWidget {
           const Spacer(),
           TripleTapDetector(
             key: const Key('sidebar-version-trigger'),
-            onTripleTap: () => showUnlockCodeDialog(context, controller),
+            onTripleTap: () => handleVersionTripleTap(context, controller),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               child: Text(

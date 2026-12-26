@@ -5,6 +5,19 @@ import '../../l10n/app_i18n.dart';
 import '../../state/settings_controller.dart';
 import '../../theme/app_theme.dart';
 
+/// 三击版本号：激活对战调试模式，并保留原有的输入口令入口。
+Future<void> handleVersionTripleTap(
+  BuildContext context,
+  SettingsController controller,
+) async {
+  final bool newlyActivated = !controller.battleDebugMode;
+  controller.activateBattleDebugMode();
+  await showUnlockCodeDialog(context, controller);
+  if (!newlyActivated || !context.mounted) return;
+  ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(t.battleDebugEnabled)));
+}
+
 /// 输入隐藏口令后解除全部限制。
 Future<void> showUnlockCodeDialog(
   BuildContext context,
