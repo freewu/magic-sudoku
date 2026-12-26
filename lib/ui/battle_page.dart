@@ -788,19 +788,13 @@ class _BattleResultDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color accent = outcome.isTie
-        ? AppColors.warning
-        : outcome.winnerPlayer == 1
+    final Color accent = outcome.winnerPlayer == 1
         ? battleColorOf(color1)
         : battleColorOf(color2);
-    final String headline = outcome.isTie
-        ? t.battleTie
-        : t.battleWinner(t.battlePlayer(outcome.winnerPlayer));
-    final String reason = outcome.isTie
-        ? t.battleTieReason
-        : outcome.decidedBySteps
-        ? t.battleWinReasonSteps
-        : t.battleWinReasonTime;
+    final String headline = t.battleWinner(
+      t.battlePlayer(outcome.winnerPlayer),
+    );
+    final String reason = t.battleWinReasonFirst;
     return Dialog(
       key: const Key('battle-result-dialog'),
       backgroundColor: Colors.transparent,
@@ -810,9 +804,15 @@ class _BattleResultDialog extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: Color.alphaBlend(
+              accent.withValues(alpha: 0.10),
+              AppColors.surface,
+            ),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: accent.withValues(alpha: 0.45)),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.75),
+              width: 1.5,
+            ),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.32),
@@ -854,15 +854,32 @@ class _BattleResultDialog extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(
-                headline,
-                key: const Key('battle-result-headline'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: accent,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    key: const Key('battle-result-winner-color'),
+                    width: 16,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: accent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 9),
+                  Flexible(
+                    child: Text(
+                      headline,
+                      key: const Key('battle-result-headline'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w900,
+                        color: accent,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Text(
@@ -908,7 +925,7 @@ class _BattleResultDialog extends StatelessWidget {
                             borderRadius: BorderRadius.circular(13),
                           ),
                         ),
-                        child: Text(t.backLabel),
+                        child: Text(t.battleExitAction),
                       ),
                       const SizedBox(height: 10),
                       FilledButton.icon(
@@ -926,7 +943,7 @@ class _BattleResultDialog extends StatelessWidget {
                         ),
                         icon: const Icon(Icons.replay_rounded, size: 18),
                         label: Text(
-                          t.battleAgain,
+                          t.restartLabel,
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),

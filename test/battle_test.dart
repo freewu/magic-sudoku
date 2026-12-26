@@ -50,45 +50,6 @@ void main() {
     });
   });
 
-  group('BattleOutcome.compare', () {
-    test('用时少者胜', () {
-      final BattleOutcome outcome = BattleOutcome.compare(
-        player1Time: 30,
-        player1Steps: 45,
-        player2Time: 35,
-        player2Steps: 20,
-      );
-      expect(outcome.winner, BattleWinner.player1);
-      expect(outcome.winnerPlayer, 1);
-      expect(outcome.decidedBySteps, isFalse);
-      expect(outcome.isTie, isFalse);
-    });
-
-    test('用时相同则步骤少者胜', () {
-      final BattleOutcome outcome = BattleOutcome.compare(
-        player1Time: 40,
-        player1Steps: 50,
-        player2Time: 40,
-        player2Steps: 48,
-      );
-      expect(outcome.winner, BattleWinner.player2);
-      expect(outcome.winnerPlayer, 2);
-      expect(outcome.decidedBySteps, isTrue);
-    });
-
-    test('用时与步骤完全相同则平局', () {
-      final BattleOutcome outcome = BattleOutcome.compare(
-        player1Time: 40,
-        player1Steps: 50,
-        player2Time: 40,
-        player2Steps: 50,
-      );
-      expect(outcome.winner, BattleWinner.tie);
-      expect(outcome.winnerPlayer, 0);
-      expect(outcome.isTie, isTrue);
-    });
-  });
-
   group('BattleController', () {
     test('双方共享同一道题但状态独立，单独计步与撤销', () {
       final SettingsController settings = testController();
@@ -132,7 +93,7 @@ void main() {
       expect(battle.player2.notesMode, isTrue);
     });
 
-    test('双方都完成才给出结果，步骤多者告负', () {
+    test('一方率先完成即结束并判完成方获胜，另一方操作被锁定', () {
       final SettingsController settings = testController();
       final BattleController battle = BattleController.classic(
         settings: settings,
@@ -147,34 +108,49 @@ void main() {
         }
       }
 
-      // 玩家 2 先填错一次，导致步骤更多。
-      final (int r0, int c0) = empties.first;
-      battle.select(2, r0, c0);
-      battle.enterDigit(2, 1);
-      battle.enterDigit(2, sampleSolution4[r0][c0]);
-
       for (final (int r, int c) in empties) {
         battle.select(1, r, c);
         battle.enterDigit(1, sampleSolution4[r][c]);
       }
       expect(battle.player1.solved, isTrue);
-      expect(battle.finished, isFalse);
-      expect(battle.outcome, isNull);
-
-      for (final (int r, int c) in empties) {
-        if (r == r0 && c == c0) continue;
-        battle.select(2, r, c);
-        battle.enterDigit(2, sampleSolution4[r][c]);
-      }
-      expect(battle.player2.solved, isTrue);
+      expect(battle.player2.solved, isFalse);
       expect(battle.finished, isTrue);
       final BattleOutcome outcome = battle.outcome!;
       expect(outcome.player1Time, 0);
       expect(outcome.player2Time, 0);
       expect(outcome.player1Steps, empties.length);
-      expect(outcome.player2Steps, empties.length + 1);
+      expect(outcome.player2Steps, 0);
       expect(outcome.winner, BattleWinner.player1);
-      expect(outcome.decidedBySteps, isTrue);
+      expect(outcome.winnerPlayer, 1);
+
+      // 结束后另一方无法继续操作。
+      final (int r0, int c0) = empties.first;
+      battle.select(2, r0, c0);
+      battle.enterDigit(2, sampleSolution4[r0][c0]);
+      expect(battle.player2.solved, isFalse);
+      expect(battle.steps2, 0);
+    });
+
+    test('玩家二率先完成则由玩家二获胜', () {
+      final BattleController battle = BattleController.classic(
+        settings: testController(),
+        puzzle: samplePuzzle(),
+      );
+      addTearDown(battle.dispose);
+
+      for (int r = 0; r < 4; r++) {
+        for (int c = 0; c < 4; c++) {
+          if (samplePuzzle4[r][c] != 0) continue;
+          battle.select(2, r, c);
+          battle.enterDigit(2, sampleSolution4[r][c]);
+        }
+      }
+      expect(battle.finished, isTrue);
+      expect(battle.player2.solved, isTrue);
+      expect(battle.player1.solved, isFalse);
+      final BattleOutcome outcome = battle.outcome!;
+      expect(outcome.winner, BattleWinner.player2);
+      expect(outcome.winnerPlayer, 2);
     });
 
     test('变体对战使用同一道变体题并保留变体规则', () {
@@ -196,16 +172,19 @@ void main() {
       expect(battle.player1.state.spec, isNotNull);
       expect(battle.player1.state.puzzle, equals(battle.player2.state.puzzle));
 
-      // 只差 (8, 8) 一格，双方各填正确数字即可完成。
+      // 只差 (8, 8) 一格，玩家一填对后立即结束并获胜。
       final int answer = nearDone.solution[8][8];
       battle.select(1, 8, 8);
       battle.enterDigit(1, answer);
       expect(battle.player1.solved, isTrue);
       expect(battle.player2.solved, isFalse);
+      expect(battle.finished, isTrue);
+      final BattleOutcome outcome = battle.outcome!;
+      expect(outcome.winner, BattleWinner.player1);
       battle.select(2, 8, 8);
       battle.enterDigit(2, answer);
-      expect(battle.finished, isTrue);
-      expect(battle.outcome!.isTie, isTrue);
+      expect(battle.player2.solved, isFalse);
+      expect(battle.outcome!.winner, BattleWinner.player1);
     });
   });
 }

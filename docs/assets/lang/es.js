@@ -54,7 +54,7 @@ window.MAGIC_SUDOKU_I18N["es"] = {
     },
     {
       "title": "Duelo local en tableta",
-      "desc": "iPad y tabletas Android permiten duelos locales en pantalla dividida para el modo clásico y las variantes, con diseño vertical en retrato y horizontal en paisaje, y toda el área del jugador 1 girada 180°, tiempo y pasos independientes y colores de acento personalizables."
+      "desc": "iPad y tabletas Android permiten duelos locales en pantalla dividida para el modo clásico y las variantes, con diseño vertical en retrato y horizontal en paisaje, y toda el área del jugador 1 girada 180°, tiempo y pasos independientes; el primero en terminar ve al instante el resultado en el color del ganador con opciones de reiniciar o salir, y los colores de acento son personalizables."
     },
     {
       "title": "Privacidad local",

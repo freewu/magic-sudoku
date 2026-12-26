@@ -8,10 +8,10 @@ import '../sudoku/variant_data.dart';
 import '../sudoku/variant_logic.dart';
 import 'settings_controller.dart';
 
-/// 对战结果：一方获胜或平局。
-enum BattleWinner { player1, player2, tie }
+/// 对战结果：率先完成的一方获胜。
+enum BattleWinner { player1, player2 }
 
-/// 一次对战的比较结果。
+/// 一次对战的结果。
 @immutable
 class BattleOutcome {
   const BattleOutcome({
@@ -20,7 +20,6 @@ class BattleOutcome {
     required this.player2Time,
     required this.player2Steps,
     required this.winner,
-    required this.decidedBySteps,
   });
 
   final int player1Time;
@@ -29,58 +28,8 @@ class BattleOutcome {
   final int player2Steps;
   final BattleWinner winner;
 
-  /// 是否由步骤数决出胜负（双方用时相同但步骤不同）。
-  final bool decidedBySteps;
-
-  bool get isTie => winner == BattleWinner.tie;
-
-  /// 获胜玩家编号（1 / 2），平局为 0。
-  int get winnerPlayer => switch (winner) {
-    BattleWinner.player1 => 1,
-    BattleWinner.player2 => 2,
-    BattleWinner.tie => 0,
-  };
-
-  /// 比较双方成绩：用时少者胜；用时相同则步骤少者胜；仍相同为平局。
-  static BattleOutcome compare({
-    required int player1Time,
-    required int player1Steps,
-    required int player2Time,
-    required int player2Steps,
-  }) {
-    if (player1Time != player2Time) {
-      return BattleOutcome(
-        player1Time: player1Time,
-        player1Steps: player1Steps,
-        player2Time: player2Time,
-        player2Steps: player2Steps,
-        winner: player1Time < player2Time
-            ? BattleWinner.player1
-            : BattleWinner.player2,
-        decidedBySteps: false,
-      );
-    }
-    if (player1Steps != player2Steps) {
-      return BattleOutcome(
-        player1Time: player1Time,
-        player1Steps: player1Steps,
-        player2Time: player2Time,
-        player2Steps: player2Steps,
-        winner: player1Steps < player2Steps
-            ? BattleWinner.player1
-            : BattleWinner.player2,
-        decidedBySteps: true,
-      );
-    }
-    return BattleOutcome(
-      player1Time: player1Time,
-      player1Steps: player1Steps,
-      player2Time: player2Time,
-      player2Steps: player2Steps,
-      winner: BattleWinner.tie,
-      decidedBySteps: false,
-    );
-  }
+  /// 获胜玩家编号（1 / 2）。
+  int get winnerPlayer => winner == BattleWinner.player1 ? 1 : 2;
 }
 
 class _UndoEntry {
@@ -121,7 +70,7 @@ class BattleSide {
 
 /// 本地双人对战控制器：双方共享同一道题，各自计时、计步并独立操作。
 ///
-/// 每方解开后停止该方计时；双方都完成后给出 [outcome]。
+/// 任一方率先解开即结束对战并给出 [outcome]。
 class BattleController extends ChangeNotifier {
   BattleController.classic({
     required SettingsController settings,
@@ -153,7 +102,7 @@ class BattleController extends ChangeNotifier {
   BattleSide get player2 => _player2;
   BattleSide sideOf(int player) => player == 1 ? _player1 : _player2;
 
-  bool get finished => _player1.solved && _player2.solved;
+  bool get finished => _player1.solved || _player2.solved;
   int get elapsed1 => _player1.elapsed;
   int get elapsed2 => _player2.elapsed;
   int get steps1 => _player1.steps;
@@ -164,11 +113,12 @@ class BattleController extends ChangeNotifier {
 
   BattleOutcome? get outcome {
     if (!finished) return null;
-    return BattleOutcome.compare(
+    return BattleOutcome(
       player1Time: _player1.elapsed,
       player1Steps: _player1.steps,
       player2Time: _player2.elapsed,
       player2Steps: _player2.steps,
+      winner: _player1.solved ? BattleWinner.player1 : BattleWinner.player2,
     );
   }
 
@@ -223,7 +173,7 @@ class BattleController extends ChangeNotifier {
   }
 
   void select(int player, int r, int c) {
-    if (_disposed) return;
+    if (_disposed || finished) return;
     final BattleSide side = sideOf(player);
     if (side.solved) return;
     side.selected = (r, c);
@@ -231,7 +181,7 @@ class BattleController extends ChangeNotifier {
   }
 
   void toggleNotes(int player) {
-    if (_disposed) return;
+    if (_disposed || finished) return;
     final BattleSide side = sideOf(player);
     if (side.solved) return;
     side.notesMode = !side.notesMode;
@@ -240,7 +190,7 @@ class BattleController extends ChangeNotifier {
 
   /// 在当前选中格输入数字（候选模式下切换候选）。
   void enterDigit(int player, int value) {
-    if (_disposed) return;
+    if (_disposed || finished) return;
     final BattleSide side = sideOf(player);
     if (side.solved) return;
     final (int, int)? selected = side.selected;
@@ -260,7 +210,7 @@ class BattleController extends ChangeNotifier {
 
   /// 擦除当前选中格：有数字清数字，否则清候选。
   void erase(int player) {
-    if (_disposed) return;
+    if (_disposed || finished) return;
     final BattleSide side = sideOf(player);
     if (side.solved) return;
     final (int, int)? selected = side.selected;
@@ -278,7 +228,7 @@ class BattleController extends ChangeNotifier {
 
   /// 撤销该玩家上一步（步骤数同步回退，保持当前计时）。
   bool undo(int player) {
-    if (_disposed) return false;
+    if (_disposed || finished) return false;
     final BattleSide side = sideOf(player);
     if (!side.canUndo) return false;
     final _UndoEntry? entry = side._popUndo();

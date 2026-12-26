@@ -1118,7 +1118,7 @@ void main() {
     });
   });
 
-  testWidgets('对战页横屏左右分区、双方独立操作并展示平局结果', (WidgetTester tester) async {
+  testWidgets('对战页横屏左右分区、双方独立操作并展示率先完成结果', (WidgetTester tester) async {
     setLogicalSize(tester, const Size(1024, 768));
     await tester.binding.setSurfaceSize(const Size(1024, 768));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -1238,16 +1238,12 @@ void main() {
     for (final (int r, int c) in empties) {
       await solveCell(1, r, c);
     }
-    expect(find.byKey(const Key('battle-p1-done')), findsOneWidget);
-    expect(find.byKey(const Key('battle-result-dialog')), findsNothing);
-    expect(find.byKey(const Key('battle-p2-done')), findsNothing);
-
-    for (final (int r, int c) in empties) {
-      await solveCell(2, r, c);
-    }
     await tester.pumpAndSettle();
 
+    // 玩家一率先完成，立即弹出结果弹窗并展示其代表色。
     expect(find.byKey(const Key('battle-result-dialog')), findsOneWidget);
+    expect(find.byKey(const Key('battle-p1-done')), findsOneWidget);
+    expect(find.byKey(const Key('battle-p2-done')), findsNothing);
     final Rect resultActions = tester.getRect(
       find.byKey(const Key('battle-result-actions')),
     );
@@ -1258,14 +1254,36 @@ void main() {
       closeTo(512, 1),
     );
     expect(find.text(t.battleResultTitle), findsOneWidget);
-    expect(find.text(t.battleTie), findsOneWidget);
-    expect(find.text(t.battleTieReason), findsOneWidget);
+    expect(find.text(t.battleWinner(t.battlePlayer(1))), findsOneWidget);
+    expect(find.text(t.battleWinReasonFirst), findsOneWidget);
+    final Container winnerColor = tester.widget<Container>(
+      find.byKey(const Key('battle-result-winner-color')),
+    );
+    expect(
+      (winnerColor.decoration! as BoxDecoration).color,
+      battleColorOf(kBattleColor1Default),
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('battle-result-back')),
+        matching: find.text(t.battleExitAction),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('battle-result-again')),
+        matching: find.text(t.restartLabel),
+      ),
+      findsOneWidget,
+    );
     expect(
       find.text(t.battleStatLine(formatTime(0), empties.length)),
-      findsNWidgets(2),
+      findsOneWidget,
     );
+    expect(find.text(t.battleStatLine(formatTime(0), 0)), findsOneWidget);
 
-    // 再来一局：重新生成同一难度的新对战并清空进度。
+    // 重新开始：重新生成同一难度的新对战并清空进度。
     await tester.tap(find.byKey(const Key('battle-result-again')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('battle-result-dialog')), findsNothing);
@@ -1278,6 +1296,23 @@ void main() {
       textOf(tester, const Key('battle-p2-steps')),
       '${t.battleStepsLabel} 0',
     );
+
+    // 重新开始后由玩家二率先完成，结果弹窗应展示玩家二的颜色。
+    for (final (int r, int c) in empties) {
+      await solveCell(2, r, c);
+    }
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('battle-result-dialog')), findsOneWidget);
+    expect(find.text(t.battleWinner(t.battlePlayer(2))), findsOneWidget);
+    final Container winnerColor2 = tester.widget<Container>(
+      find.byKey(const Key('battle-result-winner-color')),
+    );
+    expect(
+      (winnerColor2.decoration! as BoxDecoration).color,
+      battleColorOf(kBattleColor2Default),
+    );
+    expect(find.byKey(const Key('battle-p2-done')), findsOneWidget);
+    expect(find.byKey(const Key('battle-p1-done')), findsNothing);
     await disposeApp(tester);
   });
 
@@ -1355,12 +1390,14 @@ void main() {
         await tester.pump();
       }
     }
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('battle-p1-done')), findsOneWidget);
+    expect(find.byKey(const Key('battle-result-dialog')), findsOneWidget);
     final String frozen1 = textOf(tester, const Key('battle-p1-time'));
-    final String beforeTick2 = textOf(tester, const Key('battle-p2-time'));
+    final String frozen2 = textOf(tester, const Key('battle-p2-time'));
     await tester.pump(const Duration(seconds: 1));
     expect(textOf(tester, const Key('battle-p1-time')), frozen1);
-    expect(textOf(tester, const Key('battle-p2-time')), isNot(beforeTick2));
+    expect(textOf(tester, const Key('battle-p2-time')), frozen2);
     await disposeApp(tester);
   });
 

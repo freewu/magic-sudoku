@@ -129,6 +129,7 @@ abstract class AppStrings {
   String get battleWinReasonTime;
   String get battleWinReasonSteps;
   String get battleTieReason;
+  String get battleWinReasonFirst;
   String get battleAgain;
   String get battleExitTitle;
   String get battleExitBody;
@@ -439,6 +440,8 @@ class _ZhHansStrings extends AppStrings {
   String get battleWinReasonSteps => '用时相同，步骤更少';
   @override
   String get battleTieReason => '双方用时与步骤完全相同';
+  @override
+  String get battleWinReasonFirst => '率先完成';
   @override
   String get battleAgain => '再来一局';
   @override
@@ -802,6 +805,8 @@ class _ZhHantStrings extends AppStrings {
   String get battleWinReasonSteps => '用時相同，步驟更少';
   @override
   String get battleTieReason => '雙方用時與步驟完全相同';
+  @override
+  String get battleWinReasonFirst => '率先完成';
   @override
   String get battleAgain => '再來一局';
   @override
@@ -1193,6 +1198,8 @@ class _EnStrings extends AppStrings {
   @override
   String get battleTieReason => 'Both players have the same time and steps';
   @override
+  String get battleWinReasonFirst => 'Finished first';
+  @override
   String get battleAgain => 'Play Again';
   @override
   String get battleExitTitle => 'Leave battle?';
@@ -1564,6 +1571,8 @@ class _JaStrings extends AppStrings {
   String get battleWinReasonSteps => 'タイムが同じで手数が少ない';
   @override
   String get battleTieReason => '両者のタイムと手数が同じ';
+  @override
+  String get battleWinReasonFirst => '最初に完成';
   @override
   String get battleAgain => 'もう一度';
   @override
@@ -1957,6 +1966,8 @@ class _EsStrings extends AppStrings {
   @override
   String get battleTieReason =>
       'Ambos jugadores tienen el mismo tiempo y los mismos pasos';
+  @override
+  String get battleWinReasonFirst => 'Terminó primero';
   @override
   String get battleAgain => 'Otra vez';
   @override
