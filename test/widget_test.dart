@@ -1150,7 +1150,7 @@ void main() {
         .widgetList<SudokuBoard>(find.byType(SudokuBoard))
         .toList();
     expect(boards[0].mirrorAxis, Axis.horizontal);
-    expect(boards[1].mirrorAxis, isNull);
+    expect(boards[1].mirrorAxis, Axis.horizontal);
 
     final List<(int, int)> empties = <(int, int)>[];
     for (int r = 0; r < 4; r++) {
@@ -1351,11 +1351,9 @@ void main() {
         final List<SudokuBoard> boards = tester
             .widgetList<SudokuBoard>(find.byType(SudokuBoard))
             .toList();
-        expect(
-          boards.first.mirrorAxis,
-          portrait ? Axis.vertical : Axis.horizontal,
-        );
-        expect(boards.last.mirrorAxis, isNull);
+        final Axis expectedMirror = portrait ? Axis.vertical : Axis.horizontal;
+        expect(boards.first.mirrorAxis, expectedMirror);
+        expect(boards.last.mirrorAxis, expectedMirror);
         final Rect board = tester.getRect(find.byType(SudokuBoard).first);
         expect(board.left, greaterThanOrEqualTo(pane.left));
         expect(board.right, lessThanOrEqualTo(pane.right));
