@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 连续点击三次触发回调；间隔超过 [maxInterval] 重新计数。
 class TripleTapDetector extends StatefulWidget {

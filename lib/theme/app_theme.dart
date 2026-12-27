@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 一套完整配色。深色是默认风格，浅色用于「浅色模式」。
 ///

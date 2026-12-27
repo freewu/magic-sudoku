@@ -71,7 +71,7 @@
 
 ## 开发
 
-环境要求：Flutter 3.47+ / Dart 3.13+。项目依赖 Flutter SDK、`cupertino_icons` 与桌面托盘库 `tray_manager`（其底层使用 `nativeapi`）。
+环境要求：Flutter 3.47+ / Dart 3.13+。项目依赖 Flutter SDK、图标库 `cupertino_icons`、Material 组件库 `material_ui` 与桌面托盘库 `tray_manager`（其底层使用 `nativeapi`）。
 
 ```bash
 flutter pub get        # 拉取依赖
